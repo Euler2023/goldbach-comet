@@ -40,6 +40,7 @@ Under the natural-density unweighted Hardy–Littlewood asymptotic hypothesis **
 | `primorial-peaks-en.tex`, `primorial-peaks-en.pdf` | English manuscript (21 pp., `pdflatex` / `article`) |
 | `primorial-peaks.tex`, `primorial-peaks.pdf` | Chinese manuscript (21 pp., `xelatex` / `ctexart`) |
 | `README_zh.md` | Chinese README |
+| `zhihu_article.md` | Chinese popular-science exposition (Zhihu column style) with embedded 300-DPI figures |
 | `code_artifact.html` | Standalone browser calculator ($4 \le n \le 2\times 10^6$) implementing exact sieve enumeration, Hardy–Littlewood integration, and **Li–Liu's exact odd-character formula via real-time CRT-FFT** |
 | `verify_mod6.py` | Pure exact-rational (`fractions.Fraction`) verification script for Theorem 1(3) ($P = 6$) |
 | `compute_numerics.cpp` | C++17 NTT engine (exact $r(N)$ for $N \le 3\times 10^7$), singular-series sieve ($N \le 1.2\times 10^8$), and CRT geometric-skip sampler ($Q_{\max} = 2\times 10^7$) |
@@ -48,7 +49,7 @@ Under the natural-density unweighted Hardy–Littlewood asymptotic hypothesis **
 | `compute_spectral_operators.py` | Builds and diagonalizes the full $2562\times 2562$ Hermitian operator $C_N$ for all four benchmark integers |
 | `plot_figures.py` | Generates all six publication vector PDF figures in `figures/` |
 | `data/` | Complete CSV/JSON datasets (`appendix_b_cases.csv`, `spectral_cases_summary.csv`, `spectral_eigenvalues.json`, `numerics_data.json`, and experiment CSVs) |
-| `figures/` | Vector PDF figures (`fig1_hyp_h.pdf` through `fig6_appendix_cases.pdf`) |
+| `figures/` | Vector PDF figures and 300-DPI PNG exports (`fig1_hyp_h.{pdf,png}` through `fig6_appendix_cases.{pdf,png}`) |
 | `build.ps1` | Windows PowerShell helper script for building `primorial-peaks.pdf` |
 
 ---
@@ -109,6 +110,7 @@ xelatex primorial-peaks.tex && xelatex primorial-peaks.tex && xelatex primorial-
 ## Updates
 
 - **2026-12-03:**
+  - Added Chinese expository column article (`zhihu_article.md`) and exported all six publication figures to 300-DPI PNGs (`figures/*.png`).
   - Separated documentation into pure English (`README.md`) and pure Chinese (`README_zh.md`) files with top-level language switch links.
   - Upgraded `code_artifact.html` to evaluate **Li–Liu's exact odd-character formula** via a full browser-side CRT multi-dimensional mixed-radix + Bluestein FFT on $(\mathbb{Z}/n\mathbb{Z})^\times$ ($4 \le n \le 2\times 10^6$), displaying ~15 significant digits and a full 12-decimal arithmetic summation line matching Li–Liu Eq. (B.3).
   - Fixed significant-digit alignment in Appendix A.1 of both manuscripts to the exact 12-decimal display of Li–Liu Eq. (B.3) and updated repository/script references across Section 6, Section 7, and Appendix A.1.

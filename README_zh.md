@@ -40,6 +40,7 @@
 | `primorial-peaks.tex`、`primorial-peaks.pdf` | 中文论文稿件（21 页，`xelatex` / `ctexart`） |
 | `primorial-peaks-en.tex`、`primorial-peaks-en.pdf` | 英文论文稿件（21 页，`pdflatex` / `article`） |
 | `README.md` | 英文说明文档（主 README） |
+| `zhihu_article.md` | 知乎专栏风格中文硬核科普长文（内嵌 300 DPI 高清配图） |
 | `code_artifact.html` | 独立浏览器交互计算器（支持 $4 \le n \le 2\times 10^6$），集成了精确素数对筛算、Hardy–Littlewood 积分与**基于实时 CRT-FFT 的 Li–Liu 精确奇特征公式** |
 | `verify_mod6.py` | 定理 1(3)（$P = 6$）的纯精确有理数（`fractions.Fraction`）核验脚本 |
 | `compute_numerics.cpp` | C++17 快速数论变换（$N \le 3\times 10^7$ 精确 $r(N)$）、奇异级数筛算（$N \le 1.2\times 10^8$）及 CRT 分块几何跳步抽样（$Q_{\max} = 2\times 10^7$） |
@@ -48,7 +49,7 @@
 | `compute_spectral_operators.py` | 构造并对角化四个代表偶数的完整 $2562\times 2562$ Hermite 离散算子矩阵 $C_N$ |
 | `plot_figures.py` | 一键生成 `figures/` 中的全部六幅论文矢量 PDF 插图 |
 | `data/` | 全部实验汇总 CSV/JSON 数据（含 `appendix_b_cases.csv`、`spectral_cases_summary.csv`、`spectral_eigenvalues.json`、`numerics_data.json` 等） |
-| `figures/` | 全部论文矢量 PDF 插图（`fig1_hyp_h.pdf` 至 `fig6_appendix_cases.pdf`） |
+| `figures/` | 全部论文矢量 PDF 插图及 300 DPI 高清 PNG 导出（`fig1_hyp_h.{pdf,png}` 至 `fig6_appendix_cases.{pdf,png}`） |
 | `build.ps1` | Windows PowerShell 辅助编译脚本（用于构建 `primorial-peaks.pdf`） |
 
 ---
@@ -109,6 +110,7 @@ pdflatex primorial-peaks-en.tex && pdflatex primorial-peaks-en.tex && pdflatex p
 ## 更新记录
 
 - **2026-12-03：**
+  - 新增知乎专栏风格中文科普长文（`zhihu_article.md`），并将全部六幅矢量 PDF 插图导出为 300 DPI 高清 PNG（`figures/*.png`）。
   - 将说明文档拆分为纯英文主文档（`README.md`）与纯中文文档（`README_zh.md`），并在顶部添加互链切换。
   - 将 `code_artifact.html` 升级为基于浏览器端 $(\mathbb{Z}/n\mathbb{Z})^\times$ 多维混合基 + Bluestein CRT-FFT 的 **Li–Liu 精确奇特征公式**，展示约 15 位有效数字及完整 12 位小数精确求和验证栏（对应 Li–Liu 式 (B.3)）。
   - 修正中英文论文附录 A.1 中 $N=30030$ 数值分解的有效数字位数，使其与 Li–Liu 式 (B.3) 的 12 位小数严格一致，并在第 6 节、第 7 节与附录 A.1 同步补充仓库地址与脚本说明。
