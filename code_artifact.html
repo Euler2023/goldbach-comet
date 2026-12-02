@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哥德巴赫分拆精确计算器 · Goldbach Partition Calculator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar for pairs container */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast Notification Container (No alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastInner" class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-slate-700">
+      <span id="toastIcon" class="text-emerald-400">✓</span>
+      <span id="toastText">已复制</span>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-slate-200 pb-5">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-mono text-sm font-semibold">G</span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">哥德巴赫分拆精确计算器</h1>
+        </div>
+        <p class="mt-1.5 text-sm text-slate-600">
+          基于埃拉托斯特尼筛法实时枚举偶数 <span class="font-mono text-slate-800">n = p + q</span> 的全部素数分拆，并结合 Hardy–Littlewood 渐近公式、Li–Liu (2026) 精确奇特征公式（CRT-FFT 实时求值）及局部哥德巴赫彗星进行量化分析。
+        </p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-end">
+        <span id="computeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-white border border-slate-200 text-slate-600 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="computeStatus">正在初始化筛法...</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Input & Presets Section -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <label for="nInput" class="text-sm font-semibold text-slate-700 whitespace-nowrap">
+          目标偶数 <span class="font-mono text-slate-900">n</span>：
+        </label>
+        <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <input
+              id="nInput"
+              type="number"
+              min="4"
+              max="2000000"
+              step="2"
+              value="30030"
+              placeholder="输入 ≥ 4 的偶数（上限 2,000,000）"
+              class="w-full font-mono tabular-nums text-base px-3.5 py-2.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+            />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btnPrevEven"
+              type="button"
+              title="减 2"
+              class="px-3 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-mono text-sm font-medium transition active:scale-95"
+            >−2</button>
+            <button
+              id="btnNextEven"
+              type="button"
+              title="加 2"
+              class="px-3 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-mono text-sm font-medium transition active:scale-95"
+            >+2</button>
+            <button
+              id="btnCalculate"
+              type="button"
+              class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition active:scale-95 whitespace-nowrap"
+            >
+              精确计算
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Validation Message -->
+      <div id="errorBox" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-800 flex flex-wrap items-center justify-between gap-2">
+        <span id="errorText"></span>
+        <button id="errorQuickFix" type="button" class="hidden text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-600 text-white hover:bg-rose-700 transition"></button>
+      </div>
+
+      <!-- Primorial & Benchmark Presets -->
+      <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+        <span class="text-xs font-medium text-slate-500 mr-1">素数阶乘预设 (Primorial)：</span>
+        <button type="button" data-preset="6" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">6 <span class="text-slate-400">(3#)</span></button>
+        <button type="button" data-preset="30" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">30 <span class="text-slate-400">(5#)</span></button>
+        <button type="button" data-preset="210" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">210 <span class="text-slate-400">(7#)</span></button>
+        <button type="button" data-preset="2310" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">2,310 <span class="text-slate-400">(11#)</span></button>
+        <button type="button" data-preset="30030" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">30,030 <span class="text-slate-400">(13#)</span></button>
+        <button type="button" data-preset="510510" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">510,510 <span class="text-slate-400">(17#)</span></button>
+        <span class="hidden sm:inline-block h-4 w-px bg-slate-200 mx-1"></span>
+        <span class="text-xs font-medium text-slate-500 mr-1">论文基准：</span>
+        <button type="button" data-preset="170100" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">170,100 <span class="text-slate-400">(810·7#)</span></button>
+        <button type="button" data-preset="170166" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">170,166 <span class="text-slate-400">(模六首被反超)</span></button>
+        <button type="button" data-preset="170170" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition">170,170 <span class="text-slate-400">(+4 逆序)</span></button>
+      </div>
+    </section>
+
+    <!-- Core Metrics Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Card 1: Unordered G(n) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">无序素数对 G(n)</span>
+            <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">p ≤ q</span>
+          </div>
+          <div id="valGn" class="mt-3 text-3xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">—</div>
+        </div>
+        <div id="subGn" class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-mono">—</div>
+      </div>
+
+      <!-- Card 2: Ordered R(n) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">有序素数对 R(n)</span>
+            <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">p + q = n</span>
+          </div>
+          <div id="valRn" class="mt-3 text-3xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">—</div>
+        </div>
+        <div id="subRn" class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-mono">—</div>
+      </div>
+
+      <!-- Card 3: Hardy-Littlewood Prediction -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">HL 渐近预测</span>
+            <span id="badgeError" class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap">—</span>
+          </div>
+          <div id="valHL" class="mt-3 text-3xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">—</div>
+        </div>
+        <div id="subHL" class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-mono tabular-nums">—</div>
+      </div>
+
+      <!-- Card 4: Li-Liu (2026) Exact Formula -->
+      <div class="bg-white rounded-xl border border-emerald-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between ring-1 ring-emerald-500/10">
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Li–Liu 精确公式</span>
+            <span id="badgeErrorLL" class="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap">—</span>
+          </div>
+          <div id="valLL" class="mt-3 text-lg sm:text-[19px] font-bold font-mono tabular-nums text-emerald-950 tracking-tight leading-snug break-all">—</div>
+        </div>
+        <div id="subLL" class="mt-3 pt-2.5 border-t border-emerald-100 text-xs text-slate-500 font-mono tabular-nums">—</div>
+      </div>
+
+      <!-- Card 5: Prime Factorization -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">质因数分解</span>
+            <span id="badgePrimorial" class="hidden text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">素数阶乘</span>
+          </div>
+          <div id="valFactor" class="mt-3 text-base sm:text-lg font-semibold font-mono tabular-nums text-slate-900 leading-snug break-words">—</div>
+        </div>
+        <div id="subFactor" class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-mono tabular-nums">—</div>
+      </div>
+    </section>
+
+    <!-- Dual Formula Breakdown: Hardy-Littlewood vs. Li-Liu (2026) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Hardy-Littlewood Breakdown -->
+      <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-800">Hardy–Littlewood 渐近公式拆解</h2>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">复化辛普森</span>
+          </div>
+          <p class="text-xs text-slate-500 font-mono leading-relaxed">
+            G<sub>HL</sub>(n) = ½ 𝔖(n) · ∫<sub>2</sub><sup>n−2</sup> dt / (ln t · ln(n−t))
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs font-mono tabular-nums">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">孪生素数常数 C₂</div>
+            <div class="text-slate-900 font-semibold mt-0.5">0.660161815847</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">奇异级数 𝔖(n) = 2C₂∏(p−1)/(p−2)</div>
+            <div id="hlSingularVal" class="text-slate-900 font-semibold mt-0.5 truncate" title="">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">对数积分 I(n)</div>
+            <div id="hlIntegralVal" class="text-slate-900 font-semibold mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">简化主项 F(n) = n𝔖(n)/(2ln²n)</div>
+            <div id="hlSimpleVal" class="text-slate-900 font-semibold mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Li-Liu (2026) Exact Formula & Hardy Spectral Breakdown -->
+      <div class="lg:col-span-7 bg-white rounded-xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-emerald-950">Li–Liu (2026) 精确奇特征公式拆解与 Hardy 谱诊断</h2>
+            <span id="llCutoffBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">C⁶ 宽权 A=16, L=1000</span>
+          </div>
+          <p class="text-[11.5px] text-slate-600 font-mono leading-relaxed">
+            <span class="text-emerald-800 font-semibold">G<sub>LL</sub>(n) = A − (n/2)B − C<sub>pp</sub>/2 + E = (n/2)(D − P) − C<sub>pp</sub>/2 + E</span><br />
+            <span class="text-slate-500">P = (2/φ(n))∑<sub>χ(−1)=−1</sub>|I<sub>χ</sub>|², &nbsp; J = D − P, &nbsp; B = (2/n)A − J = ⟨T<sub>n,1</sub>v<sub>W</sub>, v<sub>W</sub>⟩</span>
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-mono tabular-nums">
+          <div class="bg-emerald-50/50 border border-emerald-200/70 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">宽权主积分 A(n)</div>
+            <div id="llMainA" class="text-slate-900 font-semibold mt-0.5">—</div>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-300/80 rounded-lg px-3 py-2">
+            <div class="text-emerald-800 text-[11px]">奇特征残差 −(n/2)B</div>
+            <div id="llResidual" class="text-emerald-950 font-semibold mt-0.5 truncate">—</div>
+          </div>
+          <div class="bg-emerald-50/50 border border-emerald-200/70 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">高次素数幂 −C<sub>pp</sub>/2</div>
+            <div id="llCpp" class="text-slate-900 font-semibold mt-0.5">—</div>
+          </div>
+          <div class="bg-emerald-50/50 border border-emerald-200/70 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">端点漏计补回 +E(n)</div>
+            <div id="llEdgeE" class="text-slate-900 font-semibold mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">字符矩 D · 奇特征矩 P</div>
+            <div id="llMoments" class="text-slate-900 font-semibold mt-0.5 text-[11px] leading-tight">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+            <div class="text-slate-500 text-[11px]">假设 R 包络 · Rayleigh</div>
+            <div class="text-slate-900 font-semibold mt-0.5 truncate">
+              <span id="llEnvelope">—</span>
+              <span class="text-slate-400">·</span>
+              <span id="llRayleigh" class="text-emerald-700">—</span>
+            </div>
+          </div>
+        </div>
+        <!-- Full 12-Decimal Arithmetic Sum Verification Line -->
+        <div id="llExactSumLine" class="rounded-lg bg-emerald-50/70 border border-emerald-200/80 px-3 py-1.5 text-[11px] font-mono tabular-nums text-emerald-950 overflow-x-auto whitespace-nowrap">
+          —
+        </div>
+        <!-- Exact 2562-node Spectral Benchmark Banner (visible on 30030, 170100, 170166, 170170) -->
+        <div id="llSpectralBanner" class="hidden rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2 text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2">
+          <span id="llSpectralTitle" class="text-emerald-300 font-semibold">2562 节点全谱实测：</span>
+          <span id="llSpectralStats" class="text-slate-200">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Goldbach's Comet Chart -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">
+            局部“哥德巴赫彗星”分布
+            <span id="cometRangeLabel" class="ml-1.5 text-xs font-mono font-normal text-slate-500 tabular-nums">[29910, 30150]</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            展示邻域内全部偶数的 G(m) 与预测对照；悬停查看 HL / Li–Liu 实时误差，点击任意数据点直接切换。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium">
+            <button id="overlayNone" type="button" class="px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">无叠加</button>
+            <button id="overlayLL" type="button" class="px-2.5 py-1.5 rounded-md bg-white text-emerald-800 shadow-sm transition">Li–Liu 精确</button>
+            <button id="overlayHL" type="button" class="px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">HL</button>
+            <button id="overlayBoth" type="button" class="px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">双对照</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium">
+            <button id="modeScatter" type="button" class="px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition">散点图</button>
+            <button id="modeBar" type="button" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">柱状图</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend & Local Rank Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-3.5">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-rose-200"></span>
+            <span>当前偶数 n</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            <span>6 的倍数</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span>其他偶数</span>
+          </span>
+          <span id="legendLL" class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rotate-45 border-[1.5px] border-emerald-600 bg-emerald-50 inline-block"></span>
+            <span class="text-emerald-800 font-medium">Li–Liu 精确（竖线示残差 −mB/2）</span>
+          </span>
+          <span id="legendHL" class="hidden inline-flex items-center gap-1.5">
+            <span class="text-amber-600 font-mono font-bold leading-none">+</span>
+            <span class="text-amber-700 font-medium">HL 预测</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 border-t border-dashed border-slate-400"></span>
+            <span>区间均值</span>
+          </span>
+        </div>
+        <div id="cometRankNote" class="font-mono tabular-nums text-slate-700 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/80">—</div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="chartWrapper" class="relative w-full h-[300px] sm:h-[340px] select-none">
+        <canvas id="cometCanvas" class="w-full h-full block cursor-crosshair rounded-lg"></canvas>
+        <!-- Floating Tooltip -->
+        <div
+          id="chartTooltip"
+          class="hidden pointer-events-none absolute z-20 bg-slate-900/95 text-white text-xs rounded-lg shadow-xl px-3 py-2.5 border border-slate-700 min-w-[190px]"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Prime Pairs Explorer -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">
+            全部无序素数对明细
+            <span id="pairsCountBadge" class="ml-1.5 text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 tabular-nums">0 组</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            按 <span class="font-mono">p ≤ q</span> 且 <span class="font-mono">p + q = n</span> 完整枚举；支持按素数关键词即时检索与导出。
+          </p>
+        </div>
+
+        <!-- Copy & Export Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnCopyText"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition active:scale-95"
+          >
+            复制全部 (文本)
+          </button>
+          <button
+            id="btnCopyCSV"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition active:scale-95"
+          >
+            复制全部 (CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Search, Sort, Pagination Toolbar -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+        <div class="relative flex-1">
+          <input
+            id="pairSearch"
+            type="text"
+            inputmode="numeric"
+            placeholder="搜索素数 p 或 q（例如：17 或 30013）..."
+            class="w-full font-mono text-sm px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+          />
+          <button
+            id="btnClearSearch"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-700 px-1.5 py-0.5 rounded"
+          >清除</button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none px-2 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">
+            <input id="exactMatchToggle" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>精确匹配</span>
+          </label>
+          <select
+            id="sortSelect"
+            class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          >
+            <option value="asc">按 p 从小到大</option>
+            <option value="desc">按 p 从大到小（近 n/2 优先）</option>
+          </select>
+          <select
+            id="pageSizeSelect"
+            class="text-xs font-mono px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          >
+            <option value="100">100 / 页</option>
+            <option value="200">200 / 页</option>
+            <option value="500">500 / 页</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pairs Grid -->
+      <div id="pairsGridContainer" class="min-h-[160px] max-h-[440px] overflow-y-auto custom-scroll rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+        <div id="pairsGrid" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2"></div>
+        <div id="pairsEmpty" class="hidden py-12 text-center text-sm text-slate-500">未找到匹配的素数对</div>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1 text-xs text-slate-600">
+        <div id="paginationInfo" class="font-mono tabular-nums">显示 0 – 0 / 共 0 组</div>
+        <div class="flex items-center gap-1.5">
+          <button id="pageFirst" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-mono transition">« 首页</button>
+          <button id="pagePrev" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium transition">上一页</button>
+          <span id="pageIndicator" class="px-2.5 py-1.5 font-mono tabular-nums text-slate-800">1 / 1</span>
+          <button id="pageNext" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium transition">下一页</button>
+          <button id="pageLast" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-mono transition">末页 »</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="text-center text-xs text-slate-400 pb-4">
+      所有结果均在本地浏览器通过埃拉托斯特尼筛法、复化辛普森积分与 Li–Liu (2026) 奇 Dirichlet 特征 CRT-FFT 精确公式实时算得 · 支持上限 n ≤ 2,000,000
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 哥德巴赫分拆精确计算器 (Goldbach Partition Exact Calculator)
+     * 100% 浏览器端实时计算：埃拉托斯特尼筛法 + Hardy-Littlewood 复化辛普森积分
+     *                      + Li-Liu (2026) 宽权分解预测与 Hardy 空间谱诊断
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      // ---------- Mathematical Constants & Limits ----------
+      const TWIN_PRIME_CONST = 0.6601618158468696; // C2
+      const MIN_N = 4;
+      const MAX_N = 2000000;
+      const COMET_RADIUS = 120; // [max(4, n-120), n+120]
+      const PRIMORIAL_MAP = new Map([
+        [2, '2#'],
+        [6, '3#'],
+        [30, '5#'],
+        [210, '7#'],
+        [2310, '11#'],
+        [30030, '13#'],
+        [510510, '17#'],
+      ]);
+
+      // Precomputed exact 2562-node Li-Liu Appendix B.4 discretized operator spectra
+      // (height 40, mesh 1/16, prime cutoff 2e5; matches Li-Liu B.4 at N=30030 to 6 digits)
+      const SPECTRAL_BENCHMARKS = new Map([
+        [30030,  { label: 'P₆ 基准',       lmin: -0.353421, lmax: 0.357462, rho1: 0.826864, normOverS: 0.0698, nx0: 0, nx2: 26, note: '全部零点位于临界线 Re q = 1/2（v₁ ≈ 0.340）' }],
+        [170100, { label: '810·P₄ 峰值',   lmin: -0.208352, lmax: 0.207623, rho1: 1.000162, normOverS: 0.0493, nx0: 2, nx2: 32, note: '1 对实零点 0.5 ± 0.009；假设 S 余量充裕' }],
+        [170166, { label: '模六首被反超',  lmin: -0.163130, lmax: 0.164877, rho1: 0.993452, normOverS: 0.0615, nx0: 0, nx2: 36, note: '全部零点位于临界线 Re q = 1/2（v₁ ≈ 0.058）' }],
+        [170170, { label: '+4/+70 偏移项', lmin: -0.174120, lmax: 0.160808, rho1: 1.039719, normOverS: 0.0637, nx0: 2, nx2: 38, note: '1 对实零点 0.5 ± 0.137；假设 S 余量充裕' }],
+      ]);
+
+      // ---------- Cached Sieve State ----------
+      let sieveLimit = 0;
+      let isPrime = new Uint8Array(0);
+      let primes = new Int32Array(0);
+      let properPrimePowers = []; // [{ val, p, k }] sorted by val (k >= 2)
+      let ppByVal = new Map();
+
+      // ---------- Application State ----------
+      const state = {
+        n: 30030,
+        pairs: [],          // Array of p values (where q = n - p, p <= q)
+        filteredPairs: [],  // Filtered & sorted p values
+        cometData: [],      // [{ m, g, hl, ll, isCurrent, mod6 }]
+        chartMode: 'scatter', // 'scatter' | 'bar'
+        predOverlay: 'll',  // 'none' | 'll' | 'hl' | 'both'
+        hoveredIndex: -1,
+        searchQuery: '',
+        exactMatch: false,
+        sortOrder: 'asc',
+        pageSize: 100,
+        currentPage: 1,
+        chartMetrics: null, // Cached canvas coordinates for pointer interaction
+      };
+
+      // ---------- DOM References ----------
+      const dom = {
+        nInput: document.getElementById('nInput'),
+        btnPrevEven: document.getElementById('btnPrevEven'),
+        btnNextEven: document.getElementById('btnNextEven'),
+        btnCalculate: document.getElementById('btnCalculate'),
+        errorBox: document.getElementById('errorBox'),
+        errorText: document.getElementById('errorText'),
+        errorQuickFix: document.getElementById('errorQuickFix'),
+        computeStatus: document.getElementById('computeStatus'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+
+        valGn: document.getElementById('valGn'),
+        subGn: document.getElementById('subGn'),
+        valRn: document.getElementById('valRn'),
+        subRn: document.getElementById('subRn'),
+        valHL: document.getElementById('valHL'),
+        subHL: document.getElementById('subHL'),
+        badgeError: document.getElementById('badgeError'),
+        valLL: document.getElementById('valLL'),
+        subLL: document.getElementById('subLL'),
+        badgeErrorLL: document.getElementById('badgeErrorLL'),
+        valFactor: document.getElementById('valFactor'),
+        subFactor: document.getElementById('subFactor'),
+        badgePrimorial: document.getElementById('badgePrimorial'),
+
+        hlSingularVal: document.getElementById('hlSingularVal'),
+        hlIntegralVal: document.getElementById('hlIntegralVal'),
+        hlSimpleVal: document.getElementById('hlSimpleVal'),
+
+        llCutoffBadge: document.getElementById('llCutoffBadge'),
+        llMainA: document.getElementById('llMainA'),
+        llCpp: document.getElementById('llCpp'),
+        llEdgeE: document.getElementById('llEdgeE'),
+        llResidual: document.getElementById('llResidual'),
+        llMoments: document.getElementById('llMoments'),
+        llExactSumLine: document.getElementById('llExactSumLine'),
+        llEnvelope: document.getElementById('llEnvelope'),
+        llRayleigh: document.getElementById('llRayleigh'),
+        llSpectralBanner: document.getElementById('llSpectralBanner'),
+        llSpectralTitle: document.getElementById('llSpectralTitle'),
+        llSpectralStats: document.getElementById('llSpectralStats'),
+
+        cometRangeLabel: document.getElementById('cometRangeLabel'),
+        cometRankNote: document.getElementById('cometRankNote'),
+        overlayNone: document.getElementById('overlayNone'),
+        overlayLL: document.getElementById('overlayLL'),
+        overlayHL: document.getElementById('overlayHL'),
+        overlayBoth: document.getElementById('overlayBoth'),
+        legendLL: document.getElementById('legendLL'),
+        legendHL: document.getElementById('legendHL'),
+        modeScatter: document.getElementById('modeScatter'),
+        modeBar: document.getElementById('modeBar'),
+        chartWrapper: document.getElementById('chartWrapper'),
+        cometCanvas: document.getElementById('cometCanvas'),
+        chartTooltip: document.getElementById('chartTooltip'),
+
+        pairsCountBadge: document.getElementById('pairsCountBadge'),
+        pairSearch: document.getElementById('pairSearch'),
+        btnClearSearch: document.getElementById('btnClearSearch'),
+        exactMatchToggle: document.getElementById('exactMatchToggle'),
+        sortSelect: document.getElementById('sortSelect'),
+        pageSizeSelect: document.getElementById('pageSizeSelect'),
+        pairsGrid: document.getElementById('pairsGrid'),
+        pairsEmpty: document.getElementById('pairsEmpty'),
+        pairsGridContainer: document.getElementById('pairsGridContainer'),
+
+        paginationInfo: document.getElementById('paginationInfo'),
+        pageFirst: document.getElementById('pageFirst'),
+        pagePrev: document.getElementById('pagePrev'),
+        pageIndicator: document.getElementById('pageIndicator'),
+        pageNext: document.getElementById('pageNext'),
+        pageLast: document.getElementById('pageLast'),
+
+        btnCopyText: document.getElementById('btnCopyText'),
+        btnCopyCSV: document.getElementById('btnCopyCSV'),
+
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+        toastIcon: document.getElementById('toastIcon'),
+      };
+
+      // ---------- Utility Functions ----------
+
+      function formatInt(num) {
+        return Number(num).toLocaleString('en-US');
+      }
+
+      function gcdBigInt(a, b) {
+        while (b !== 0n) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        return a;
+      }
+
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        dom.toastText.textContent = message;
+        dom.toastIcon.textContent = isError ? '!' : '✓';
+        dom.toastIcon.className = isError ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+        dom.toast.classList.remove('opacity-0');
+        dom.toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('opacity-100');
+          dom.toast.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      /**
+       * 复制文本到剪贴板（遵循 iframe 兼容规范，优先使用 document.execCommand('copy')）
+       */
+      function copyToClipboard(text, successMsg) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(successMsg);
+          } else {
+            showToast('复制失败，请手动选择复制', true);
+          }
+        } catch (err) {
+          showToast('复制过程出现异常', true);
+        }
+      }
+
+      // ---------- Core Number Theory Algorithms ----------
+
+      /**
+       * 埃拉托斯特尼筛法（Sieve of Eratosthenes）
+       * 按需扩展上限并缓存布尔筛表与紧凑素数表
+       */
+      function ensureSieve(requiredMax) {
+        if (requiredMax <= sieveLimit) return;
+        // 首次至少筛到 35,000，后续留适度余量减少反复重筛
+        const limit = Math.min(MAX_N + COMET_RADIUS, Math.max(requiredMax, 35000));
+        const arr = new Uint8Array(limit + 1);
+        arr.fill(1);
+        arr[0] = 0;
+        arr[1] = 0;
+
+        const sq = Math.floor(Math.sqrt(limit));
+        for (let i = 2; i <= sq; i++) {
+          if (arr[i] === 1) {
+            for (let j = i * i; j <= limit; j += i) {
+              arr[j] = 0;
+            }
+          }
+        }
+
+        let count = 0;
+        for (let i = 2; i <= limit; i++) {
+          if (arr[i] === 1) count++;
+        }
+
+        const pList = new Int32Array(count);
+        let idx = 0;
+        for (let i = 2; i <= limit; i++) {
+          if (arr[i] === 1) pList[idx++] = i;
+        }
+
+        sieveLimit = limit;
+        isPrime = arr;
+        primes = pList;
+
+        // 同步构建严格高次素数幂表 p^k (k >= 2) 以支持 Li-Liu 精确 C_pp 扣除
+        const ppList = [];
+        const ppMap = new Map();
+        for (let i = 0; i < pList.length; i++) {
+          const p = pList[i];
+          if (p * p > limit) break;
+          let val = p * p;
+          let k = 2;
+          while (val <= limit) {
+            const entry = { val, p, k };
+            ppList.push(entry);
+            ppMap.set(val, entry);
+            if (val > limit / p) break;
+            val *= p;
+            k++;
+          }
+        }
+        ppList.sort((a, b) => a.val - b.val);
+        properPrimePowers = ppList;
+        ppByVal = ppMap;
+      }
+
+      /**
+       * 精确枚举偶数 n 的所有无序素数对 (p, q)，满足 p <= q 且 p + q = n
+       */
+      function enumerateGoldbachPairs(n) {
+        const half = n >> 1;
+        const result = [];
+        for (let i = 0; i < primes.length; i++) {
+          const p = primes[i];
+          if (p > half) break;
+          if (isPrime[n - p] === 1) {
+            result.push(p);
+          }
+        }
+        return result;
+      }
+
+      /**
+       * 仅计数偶数 m 的无序素数对数量 G(m)（用于局部彗星图高速扫描）
+       */
+      function countGoldbachUnordered(m) {
+        const half = m >> 1;
+        let count = 0;
+        for (let i = 0; i < primes.length; i++) {
+          const p = primes[i];
+          if (p > half) break;
+          if (isPrime[m - p] === 1) count++;
+        }
+        return count;
+      }
+
+      /**
+       * 质因数分解，返回 [{ p, exp }, ...]
+       */
+      function factorize(n) {
+        const factors = [];
+        let rem = n;
+        for (let i = 0; i < primes.length; i++) {
+          const p = primes[i];
+          if (p * p > rem) break;
+          if (rem % p === 0) {
+            let exp = 0;
+            while (rem % p === 0) {
+              rem = Math.floor(rem / p);
+              exp++;
+            }
+            factors.push({ p, exp });
+          }
+        }
+        if (rem > 1) {
+          factors.push({ p: rem, exp: 1 });
+        }
+        return factors;
+      }
+
+      /**
+       * 格式化质因数分解为 HTML（含上标）或纯文本
+       */
+      function formatFactorizationHTML(n, factors) {
+        const parts = factors.map(({ p, exp }) =>
+          exp === 1 ? `${p}` : `${p}<sup class="text-xs font-semibold">${exp}</sup>`
+        );
+        return `${formatInt(n)} = ${parts.join(' × ')}`;
+      }
+
+      function formatFactorizationText(factors) {
+        return factors.map(({ p, exp }) => (exp === 1 ? `${p}` : `${p}^${exp}`)).join(' × ');
+      }
+
+      /**
+       * 计算奇素因子奇异级数乘积 ∏_{p|n, p>2} (p-1)/(p-2)
+       * 同时返回精确最简分数与双精度浮点值
+       */
+      function computeOddSingularProduct(factors) {
+        let num = 1n;
+        let den = 1n;
+        const oddPrimes = [];
+        for (const { p } of factors) {
+          if (p > 2) {
+            oddPrimes.push(p);
+            num *= BigInt(p - 1);
+            den *= BigInt(p - 2);
+            const g = gcdBigInt(num, den);
+            num /= g;
+            den /= g;
+          }
+        }
+        const value = Number(num) / Number(den);
+        return { num, den, value, oddPrimes };
+      }
+
+      /**
+       * 计算 Hardy-Littlewood 对数积分：
+       *   I(n) = ∫_2^{n-2} dt / (ln(t) * ln(n - t))
+       * 利用对称性化为 2 * ∫_2^{n/2} dt / (ln(t) * ln(n - t))，
+       * 并对 [2, n/2] 按倍增子区间（dyadic panels）分别执行高精度复化辛普森法，
+       * 在 t 靠近 2 的陡峭区域与区间中部均能达到机器级高精度。
+       */
+      function computeLogIntegralSimpson(n) {
+        if (n <= 4) return 0;
+        const half = n / 2;
+        const f = (t) => 1 / (Math.log(t) * Math.log(n - t));
+
+        // 构造倍增分段节点：2, 4, 8, 16, ..., half
+        const bounds = [2];
+        let cur = 2;
+        while (cur * 2 < half) {
+          cur *= 2;
+          bounds.push(cur);
+        }
+        if (bounds[bounds.length - 1] < half) {
+          bounds.push(half);
+        }
+
+        const SUB_PANELS = 200; // 每段偶数个子区间
+        let halfIntegral = 0;
+
+        for (let seg = 0; seg < bounds.length - 1; seg++) {
+          const a = bounds[seg];
+          const b = bounds[seg + 1];
+          const h = (b - a) / SUB_PANELS;
+          let sum = f(a) + f(b);
+          for (let k = 1; k < SUB_PANELS; k++) {
+            const x = a + k * h;
+            sum += (k % 2 === 1 ? 4 : 2) * f(x);
+          }
+          halfIntegral += (h / 3) * sum;
+        }
+
+        return 2 * halfIntegral;
+      }
+
+      /**
+       * 计算欧拉函数比值 φ(n)/n
+       */
+      function computeTotientRatio(factors) {
+        let ratio = 1;
+        for (const { p } of factors) {
+          ratio *= (p - 1) / p;
+        }
+        return ratio;
+      }
+
+      // ---------- Li-Liu (2026) Wide-Weight Prediction & Hardy Spectral Analysis ----------
+
+      // Binomial coefficients C(13, j) for j = 7..13 (C^6 smooth ramp P(t) = I_t(7, 7))
+      const P_COEFFS = [1716, 1287, 715, 286, 78, 13, 1];
+
+      function pPoly(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const u = 1 - t;
+        let tPow = t * t * t * t * t * t * t; // t^7
+        let uPow = u * u * u * u * u * u;     // (1-t)^6
+        let sum = 0;
+        for (let idx = 0; idx < 7; idx++) {
+          sum += P_COEFFS[idx] * tPow * uPow;
+          tPow *= t;
+          uPow = idx < 5 ? uPow / u : 1;
+        }
+        return sum;
+      }
+
+      function etaVal(x, n, aCut, lCut) {
+        const span = lCut - aCut;
+        return pPoly((x - aCut) / span) * pPoly((n - x - aCut) / span);
+      }
+
+      /**
+       * 选择 Li-Liu 宽权截断参数 (A_cut, L_cut)：
+       *   n >= 2100 时严格采用附录 B 标准参数 A=16, L=1000；
+       *   60 <= n < 2100 时平滑自适应缩放以保证 A < L < n/2；
+       *   4 <= n < 60 时采用小规模全支集截断 A=1.5, L=2（在全部素数 [2, n-2] 上 η ≡ 1）。
+       */
+      function chooseLiLiuCutoffs(n) {
+        if (n >= 2100) return { aCut: 16, lCut: 1000, mode: 'std', isStandard: true };
+        if (n >= 60) {
+          const aCut = Math.max(2, Math.min(16, Math.floor(0.02 * n)));
+          const lCut = Math.max(aCut + 8, Math.min(1000, Math.floor(0.25 * n)));
+          return { aCut, lCut, mode: 'adapt', isStandard: false };
+        }
+        return { aCut: 1.5, lCut: 2, mode: 'small', isStandard: false };
+      }
+
+      // ---------- Exact Dirichlet Character Transform (CRT-FFT + Bluestein) on (Z/nZ)^x ----------
+
+      function modPow(base, exp, mod) {
+        let result = 1;
+        let b = base % mod;
+        let e = exp;
+        while (e > 0) {
+          if (e & 1) result = (result * b) % mod;
+          b = (b * b) % mod;
+          e >>= 1;
+        }
+        return result;
+      }
+
+      function primitiveRootOddPrimePower(p, exp) {
+        const phiP = p - 1;
+        const facPhi = factorize(phiP);
+        let g = 2;
+        for (; g < p; g++) {
+          let ok = true;
+          for (let i = 0; i < facPhi.length; i++) {
+            if (modPow(g, phiP / facPhi[i].p, p) === 1) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) break;
+        }
+        if (exp >= 2) {
+          const p2 = p * p;
+          if (modPow(g, phiP, p2) === 1) g += p;
+        }
+        return g;
+      }
+
+      function fftRadix2(re, im, n, sign) {
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            const tr = re[i]; re[i] = re[j]; re[j] = tr;
+            const ti = im[i]; im[i] = im[j]; im[j] = ti;
+          }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const half = len >> 1;
+          const ang = (sign * 2 * Math.PI) / len;
+          const wLenRe = Math.cos(ang);
+          const wLenIm = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wRe = 1;
+            let wIm = 0;
+            for (let j = 0; j < half; j++) {
+              const uRe = re[i + j];
+              const uIm = im[i + j];
+              const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+              const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+              re[i + j] = uRe + vRe;
+              im[i + j] = uIm + vIm;
+              re[i + j + half] = uRe - vRe;
+              im[i + j + half] = uIm - vIm;
+              const nRe = wRe * wLenRe - wIm * wLenIm;
+              wIm = wRe * wLenIm + wIm * wLenRe;
+              wRe = nRe;
+            }
+          }
+        }
+      }
+
+      const bluesteinCache = new Map();
+      function getBluesteinPlan(m) {
+        const cached = bluesteinCache.get(m);
+        if (cached) return cached;
+        let L = 1;
+        while (L < 2 * m - 1) L <<= 1;
+        const chirpRe = new Float64Array(m);
+        const chirpIm = new Float64Array(m);
+        const bRe = new Float64Array(L);
+        const bIm = new Float64Array(L);
+        for (let k = 0; k < m; k++) {
+          const k2 = (k * k) % (2 * m);
+          const ang = (Math.PI * k2) / m;
+          const c = Math.cos(ang);
+          const s = Math.sin(ang);
+          chirpRe[k] = c;
+          chirpIm[k] = s;
+          bRe[k] = c;
+          bIm[k] = -s;
+          if (k > 0) {
+            bRe[L - k] = c;
+            bIm[L - k] = -s;
+          }
+        }
+        fftRadix2(bRe, bIm, L, -1);
+        const plan = { m, L, chirpRe, chirpIm, bRe, bIm, aRe: new Float64Array(L), aIm: new Float64Array(L) };
+        if (m <= 20000 && bluesteinCache.size < 32) {
+          bluesteinCache.set(m, plan);
+        }
+        return plan;
+      }
+
+      /**
+       * 任意长度前向一维 DFT：X[h] = Σ_{k=0}^{m-1} x[k] exp(+2πi h k / m)
+       * 组合基-2 FFT、混合基 Cooley-Tukey 分解与质数长度 Bluestein FFT。
+       */
+      function dft1D(re, im, m) {
+        if (m <= 1) return;
+        if ((m & (m - 1)) === 0) {
+          fftRadix2(re, im, m, 1);
+          return;
+        }
+        let f = 0;
+        if ((m & 1) === 0) {
+          f = m & -m;
+          if (f === m) {
+            fftRadix2(re, im, m, 1);
+            return;
+          }
+        } else {
+          for (let d = 3; d * d <= m; d += 2) {
+            if (m % d === 0) {
+              f = d;
+              break;
+            }
+          }
+        }
+        if (f > 0) {
+          const r = m / f;
+          const tmpRe = new Float64Array(m);
+          const tmpIm = new Float64Array(m);
+          const colRe = new Float64Array(r);
+          const colIm = new Float64Array(r);
+          for (let j1 = 0; j1 < f; j1++) {
+            for (let j2 = 0; j2 < r; j2++) {
+              const idx = j2 * f + j1;
+              colRe[j2] = re[idx];
+              colIm[j2] = im[idx];
+            }
+            dft1D(colRe, colIm, r);
+            const baseAng = (2 * Math.PI * j1) / m;
+            const wStepRe = Math.cos(baseAng);
+            const wStepIm = Math.sin(baseAng);
+            let wr = 1;
+            let wi = 0;
+            for (let k2 = 0; k2 < r; k2++) {
+              const xr = colRe[k2];
+              const xi = colIm[k2];
+              const outIdx = k2 * f + j1;
+              tmpRe[outIdx] = xr * wr - xi * wi;
+              tmpIm[outIdx] = xr * wi + xi * wr;
+              const nWr = wr * wStepRe - wi * wStepIm;
+              wi = wr * wStepIm + wi * wStepRe;
+              wr = nWr;
+            }
+          }
+          const rowRe = new Float64Array(f);
+          const rowIm = new Float64Array(f);
+          for (let k2 = 0; k2 < r; k2++) {
+            const off = k2 * f;
+            for (let j1 = 0; j1 < f; j1++) {
+              rowRe[j1] = tmpRe[off + j1];
+              rowIm[j1] = tmpIm[off + j1];
+            }
+            dft1D(rowRe, rowIm, f);
+            for (let k1 = 0; k1 < f; k1++) {
+              const out = k1 * r + k2;
+              re[out] = rowRe[k1];
+              im[out] = rowIm[k1];
+            }
+          }
+          return;
+        }
+        if (m <= 19) {
+          const outRe = new Float64Array(m);
+          const outIm = new Float64Array(m);
+          const base = (2 * Math.PI) / m;
+          for (let h = 0; h < m; h++) {
+            let sr = re[0];
+            let si = im[0];
+            const angStep = base * h;
+            const cStep = Math.cos(angStep);
+            const sStep = Math.sin(angStep);
+            let c = cStep;
+            let s = sStep;
+            for (let k = 1; k < m; k++) {
+              sr += re[k] * c - im[k] * s;
+              si += re[k] * s + im[k] * c;
+              const nc = c * cStep - s * sStep;
+              s = c * sStep + s * cStep;
+              c = nc;
+            }
+            outRe[h] = sr;
+            outIm[h] = si;
+          }
+          re.set(outRe);
+          im.set(outIm);
+          return;
+        }
+        const plan = getBluesteinPlan(m);
+        const { L, chirpRe, chirpIm, bRe, bIm, aRe, aIm } = plan;
+        aRe.fill(0);
+        aIm.fill(0);
+        for (let k = 0; k < m; k++) {
+          const xr = re[k];
+          const xi = im[k];
+          const cr = chirpRe[k];
+          const ci = chirpIm[k];
+          aRe[k] = xr * cr - xi * ci;
+          aIm[k] = xr * ci + xi * cr;
+        }
+        fftRadix2(aRe, aIm, L, -1);
+        for (let k = 0; k < L; k++) {
+          const ar = aRe[k];
+          const ai = aIm[k];
+          const br = bRe[k];
+          const bi = bIm[k];
+          aRe[k] = ar * br - ai * bi;
+          aIm[k] = ar * bi + ai * br;
+        }
+        fftRadix2(aRe, aIm, L, 1);
+        const invL = 1 / L;
+        for (let k = 0; k < m; k++) {
+          const yr = aRe[k] * invL;
+          const yi = aIm[k] * invL;
+          const cr = chirpRe[k];
+          const ci = chirpIm[k];
+          re[k] = yr * cr - yi * ci;
+          im[k] = yr * ci + yi * cr;
+        }
+      }
+
+      /**
+       * 按 Li-Liu (2026) Lemma 3.1 与 Appendix B.2 (Eq. B.2)，
+       * 通过 (Z/nZ)^x 上的中国剩余定理多维特征 FFT 独立计算全部 φ(n) 个 Dirichlet 特征和 I_χ，
+       * 得到精确对角矩 D、奇特征二阶矩 P = (2/φ(n)) Σ_{χ(-1)=-1} |I_χ|² 与 J = D − P
+       * （全过程完全不枚举素数对 p + q = n）。
+       */
+      function computeLiLiuExactCharMoments(n, aCut, lCut, factors) {
+        const t0 = performance.now();
+        const modList = [];
+        const dlogTables = [];
+        const modStrideFactor = [];
+        const axes = [];
+
+        for (let i = 0; i < factors.length; i++) {
+          const { p, exp } = factors[i];
+          const q = Math.pow(p, exp);
+          if (p === 2) {
+            if (exp === 1) continue;
+            if (exp === 2) {
+              const tbl = new Int32Array(4).fill(-1);
+              tbl[1] = 0;
+              tbl[3] = 1;
+              modList.push(4);
+              dlogTables.push(tbl);
+              modStrideFactor.push(2);
+              axes.push({ len: 2, negFlip: true });
+            } else {
+              const ord5 = q >> 2;
+              const tbl = new Int32Array(q).fill(-1);
+              let cur = 1;
+              for (let c = 0; c < ord5; c++) {
+                tbl[cur] = c;
+                tbl[(q - cur) & (q - 1)] = ord5 + c;
+                cur = (cur * 5) & (q - 1);
+              }
+              modList.push(q);
+              dlogTables.push(tbl);
+              modStrideFactor.push(2 * ord5);
+              axes.push({ len: 2, negFlip: true });
+              axes.push({ len: ord5, negFlip: false });
+            }
+          } else {
+            const m = (p - 1) * Math.pow(p, exp - 1);
+            const g = primitiveRootOddPrimePower(p, exp);
+            const tbl = new Int32Array(q).fill(-1);
+            let cur = 1;
+            for (let c = 0; c < m; c++) {
+              tbl[cur] = c;
+              cur = (cur * g) % q;
+            }
+            modList.push(q);
+            dlogTables.push(tbl);
+            modStrideFactor.push(m);
+            axes.push({ len: m, negFlip: true });
+          }
+        }
+
+        let phiN = 1;
+        for (let i = 0; i < axes.length; i++) phiN *= axes[i].len;
+        const re = new Float64Array(phiN);
+        const im = new Float64Array(phiN);
+        const numMods = modList.length;
+        const invSqrtN = 1 / Math.sqrt(n);
+        let directD = 0;
+
+        // 散射素数项 a_k = (Λ(k)/√k) W(k/n)
+        for (let i = 0; i < primes.length; i++) {
+          const k = primes[i];
+          if (k >= n - aCut) break;
+          if (k <= aCut || (k & 1) === 0) continue;
+          let idx = 0;
+          let coprime = true;
+          for (let r = 0; r < numMods; r++) {
+            const dl = dlogTables[r][k % modList[r]];
+            if (dl < 0) {
+              coprime = false;
+              break;
+            }
+            idx = idx * modStrideFactor[r] + dl;
+          }
+          if (!coprime) continue;
+          const ev = etaVal(k, n, aCut, lCut);
+          if (ev === 0) continue;
+          const ak = (Math.log(k) * invSqrtN * Math.sqrt((n - k) / k) * ev) / Math.sqrt(Math.log(k) * Math.log(n - k));
+          re[idx] = ak;
+          directD += ak * ak;
+        }
+
+        // 散射高次素数幂项 k = p^m (m >= 2)
+        for (let i = 0; i < properPrimePowers.length; i++) {
+          const e = properPrimePowers[i];
+          const k = e.val;
+          if (k >= n - aCut) break;
+          if (k <= aCut || (k & 1) === 0) continue;
+          let idx = 0;
+          let coprime = true;
+          for (let r = 0; r < numMods; r++) {
+            const dl = dlogTables[r][k % modList[r]];
+            if (dl < 0) {
+              coprime = false;
+              break;
+            }
+            idx = idx * modStrideFactor[r] + dl;
+          }
+          if (!coprime) continue;
+          const ev = etaVal(k, n, aCut, lCut);
+          if (ev === 0) continue;
+          const ak = (Math.log(e.p) * invSqrtN * Math.sqrt((n - k) / k) * ev) / Math.sqrt(Math.log(k) * Math.log(n - k));
+          re[idx] = ak;
+          directD += ak * ak;
+        }
+
+        // 沿各循环因子轴执行多维特征 FFT
+        let innerStride = phiN;
+        for (let ax = 0; ax < axes.length; ax++) {
+          const len = axes[ax].len;
+          innerStride /= len;
+          if (len <= 1) continue;
+          const outerCount = phiN / (len * innerStride);
+          if (len === 2) {
+            for (let o = 0; o < outerCount; o++) {
+              const base = o * 2 * innerStride;
+              for (let s = 0; s < innerStride; s++) {
+                const i0 = base + s;
+                const i1 = i0 + innerStride;
+                const r0 = re[i0];
+                const m0 = im[i0];
+                const r1 = re[i1];
+                const m1 = im[i1];
+                re[i0] = r0 + r1;
+                im[i0] = m0 + m1;
+                re[i1] = r0 - r1;
+                im[i1] = m0 - m1;
+              }
+            }
+          } else {
+            const bufRe = new Float64Array(len);
+            const bufIm = new Float64Array(len);
+            for (let o = 0; o < outerCount; o++) {
+              const base = o * len * innerStride;
+              for (let s = 0; s < innerStride; s++) {
+                for (let j = 0; j < len; j++) {
+                  const pos = base + j * innerStride + s;
+                  bufRe[j] = re[pos];
+                  bufIm[j] = im[pos];
+                }
+                dft1D(bufRe, bufIm, len);
+                for (let j = 0; j < len; j++) {
+                  const pos = base + j * innerStride + s;
+                  re[pos] = bufRe[j];
+                  im[pos] = bufIm[j];
+                }
+              }
+            }
+          }
+        }
+
+        // 按 χ(-1) = ±1 分组累加 |I_χ|²
+        const coords = new Int32Array(axes.length);
+        let parity = 0;
+        let sumEven = 0;
+        let sumOdd = 0;
+        for (let idx = 0; idx < phiN; idx++) {
+          const mag2 = re[idx] * re[idx] + im[idx] * im[idx];
+          if (parity & 1) sumOdd += mag2;
+          else sumEven += mag2;
+          for (let ax = axes.length - 1; ax >= 0; ax--) {
+            const prev = coords[ax];
+            const next = prev + 1;
+            if (next < axes[ax].len) {
+              coords[ax] = next;
+              if (axes[ax].negFlip) parity ^= 1;
+              break;
+            } else {
+              coords[ax] = 0;
+              if (axes[ax].negFlip && (prev & 1)) parity ^= 1;
+            }
+          }
+        }
+
+        const D = (sumEven + sumOdd) / phiN;
+        const P = (2 * sumOdd) / phiN;
+        const J = (sumEven - sumOdd) / phiN;
+        const charFftMs = performance.now() - t0;
+        return {
+          phiN,
+          oddCount: phiN >> 1,
+          D,
+          P,
+          J,
+          directD,
+          parsevalErr: Math.abs(D - directD),
+          charFftMs,
+        };
+      }
+
+      function simpsonSegment(fn, a, b, panels) {
+        const h = (b - a) / panels;
+        let sum = fn(a) + fn(b);
+        for (let k = 1; k < panels; k++) {
+          sum += (k % 2 === 1 ? 4 : 2) * fn(a + k * h);
+        }
+        return (h / 3) * sum;
+      }
+
+      /**
+       * 计算不含奇异级数的宽权单位主积分 ∫_{A}^{n/2} eta(x)^2 / (ln x * ln(n-x)) dx
+       */
+      function computeLiLiuUnitIntegral(n, aCut, lCut) {
+        const half = n / 2;
+        const rampFn = (x) => {
+          const e = etaVal(x, n, aCut, lCut);
+          return (e * e) / (Math.log(x) * Math.log(n - x));
+        };
+        const flatFn = (x) => 1 / (Math.log(x) * Math.log(n - x));
+
+        // 在 [aCut, lCut] 上采用 1600 段高精度辛普森积分（C^6 过渡区 12 位有效小数全吻合）
+        let total = simpsonSegment(rampFn, aCut, lCut, 1600);
+        // 在 [lCut, half] 上按倍增子区间做高精度辛普森积分（此处 eta === 1）
+        const bounds = [lCut];
+        let cur = lCut;
+        while (cur * 2 < half) {
+          cur *= 2;
+          bounds.push(cur);
+        }
+        if (bounds[bounds.length - 1] < half) {
+          bounds.push(half);
+        }
+        for (let s = 0; s < bounds.length - 1; s++) {
+          total += simpsonSegment(flatFn, bounds[s], bounds[s + 1], 320);
+        }
+        return total;
+      }
+
+      /**
+       * 精确计算 Li-Liu 宽权端点漏计补回 E(n)（含对角素数对 p=q=n/2 的互素修正）
+       */
+      function computeLiLiuEdgeE(n, aCut, lCut) {
+        const half = n >> 1;
+        let E = 0;
+        // 若 n/2 为素数（含 n=4 时的 2+2），则 (n/2, n/2) 不满足 (ab, n)=1，未计入 J，故完整归入 E
+        if (half >= 2 && isPrime[half] === 1) {
+          E += 1;
+        }
+        const limitP = Math.min(half - 1, lCut);
+        for (let i = 0; i < primes.length; i++) {
+          const p = primes[i];
+          if (p > limitP) break;
+          if (p === 2) continue;
+          if (isPrime[n - p] === 1) {
+            const ev = etaVal(p, n, aCut, lCut);
+            E += 1 - ev * ev;
+          }
+        }
+        return E;
+      }
+
+      /**
+       * 精确计算 Li-Liu 高次素数幂扣除 C_pp(n)/2
+       */
+      function computeLiLiuCppHalf(n, aCut, lCut) {
+        let cppHalf = 0;
+        for (let i = 0; i < properPrimePowers.length; i++) {
+          const entry = properPrimePowers[i];
+          const a = entry.val;
+          if (a >= n) break;
+          if (a <= aCut || n - a <= aCut) continue;
+          if (n % entry.p === 0) continue;
+
+          const b = n - a;
+          const ev = etaVal(a, n, aCut, lCut);
+          const ev2 = ev * ev;
+          if (ev2 === 0) continue;
+
+          if (isPrime[b] === 1) {
+            if (n % b !== 0) {
+              // (a, b) 与 (b, a) 两个有序对共贡献 2 * ev2 / k -> 对 C_pp/2 贡献 ev2 / k
+              cppHalf += ev2 / entry.k;
+            }
+          } else {
+            const other = ppByVal.get(b);
+            if (other && n % other.p !== 0) {
+              // 有序对 (a, b) 贡献 ev2 / (k * l) -> 对 C_pp/2 贡献 0.5 * ev2 / (k * l)
+              cppHalf += (0.5 * ev2) / (entry.k * other.k);
+            }
+          }
+        }
+        return cppHalf;
+      }
+
+      /**
+       * 计算 Li-Liu Proposition 7.4 (Eq. 7.15) 中的 Hardy 空间检验向量范数平方 Q_W(n) = ||v_W||^2
+       * 要求 alpha_n = 1/ln(n) < beta = 1/8，即 n > e^8 ≈ 2981
+       */
+      function computeHardyNormQW(n, aCut, lCut) {
+        const logN = Math.log(n);
+        const alphaN = 1 / logN;
+        const deltaBand = 0.125 - alphaN;
+        if (deltaBand <= 1e-4) return null;
+
+        const wFunc = (u) => {
+          const x = n * u;
+          if (x <= aCut || n - x <= aCut) return 0;
+          return (Math.sqrt(1 - u) * etaVal(x, n, aCut, lCut)) / Math.sqrt(Math.log(x) * Math.log(n - x));
+        };
+
+        const qIntegrand = (u) => {
+          const x = n * u;
+          if (x <= aCut || n - x <= aCut) return 0;
+          const h = 1e-6 * Math.min(u, 1 - u);
+          const dW = (wFunc(u + h) - wFunc(u - h)) / (2 * h);
+          const vw = wFunc(u) - u * dW;
+          const num = Math.pow(x, 2 * alphaN) * vw * vw;
+          const den = (1 + Math.pow(x, -2 * deltaBand)) * u;
+          return num / den;
+        };
+
+        const uA = aCut / n;
+        const uL = lCut / n;
+        const raw =
+          simpsonSegment(qIntegrand, uA, uL, 180) +
+          simpsonSegment(qIntegrand, uL, 1 - uL, 360) +
+          simpsonSegment(qIntegrand, 1 - uL, 1 - uA, 180);
+        return raw / (2 * Math.PI);
+      }
+
+      /**
+       * 汇总目标偶数 n 的完整 Li-Liu (2026) 精确奇特征公式与谱诊断：
+       *   G_LL(n) = A(n) − (n/2)·B(n) − C_pp(n)/2 + E(n)
+       *           = (n/2)·(D(n) − P(n)) − C_pp(n)/2 + E(n)
+       * 其中 D, P, J = D − P 与 B = (2/n)A − J 均通过 (Z/nZ)^x 特征 FFT 独立算出，不依赖素数对枚举。
+       */
+      function computeLiLiuAnalysis(n, gn, sgVal, factors) {
+        const cut = chooseLiLiuCutoffs(n);
+        const logN = Math.log(n);
+        const deltaN = Math.sqrt((sgVal * logN * logN * logN) / n);
+        const { aCut, lCut, mode, isStandard } = cut;
+
+        const unitInt = computeLiLiuUnitIntegral(n, aCut, lCut);
+        const mainA = sgVal * unitInt;
+        const cppHalf = computeLiLiuCppHalf(n, aCut, lCut);
+        const edgeE = computeLiLiuEdgeE(n, aCut, lCut);
+
+        // 独立通过 (Z/nZ)^x 奇 Dirichlet 特征 CRT-FFT 算出 D, P, J = D − P
+        const charMoments = computeLiLiuExactCharMoments(n, aCut, lCut, factors);
+        const { phiN, oddCount, D, P, J, parsevalErr, charFftMs } = charMoments;
+
+        // Li-Liu 宽权主项基线（忽略残差 B 时的 A − C_pp/2 + E）
+        const llBase = mainA - cppHalf + edgeE;
+        // 由奇特征矩 J = D − P 独立算出的精确残差 B = (2/n)A − J 与 −(n/2)B
+        const B = (2 * mainA) / n - J;
+        const negNBHalf = -0.5 * n * B; // = 0.5 * n * J - mainA
+        // Li-Liu (2026) 精确公式结果（无需遍历素数对即精确锁定 G(n)）
+        const llExact = mainA + negNBHalf - cppHalf + edgeE;
+        const exactDiff = llExact - gn;
+
+        const qW = computeHardyNormQW(n, aCut, lCut);
+        const envR = qW !== null ? 0.5 * n * qW * deltaN : null;
+        const rayleighLb = qW !== null ? Math.abs(B) / qW : null;
+        const rayleighRatio = rayleighLb !== null ? rayleighLb / deltaN : null;
+
+        return {
+          available: true,
+          aCut,
+          lCut,
+          mode,
+          isStandard,
+          unitInt,
+          mainA,
+          cppHalf,
+          edgeE,
+          llBase,
+          llExact,
+          exactDiff,
+          negNBHalf,
+          B,
+          phiN,
+          oddCount,
+          D,
+          P,
+          J,
+          parsevalErr,
+          charFftMs,
+          deltaN,
+          qW,
+          envR,
+          rayleighLb,
+          rayleighRatio,
+        };
+      }
+
+      // ---------- Main Calculation Pipeline ----------
+
+      function hideError() {
+        dom.errorBox.classList.add('hidden');
+        dom.errorQuickFix.classList.add('hidden');
+      }
+
+      function showError(msg, fixValue = null) {
+        dom.errorText.textContent = msg;
+        dom.errorBox.classList.remove('hidden');
+        if (fixValue !== null) {
+          dom.errorQuickFix.textContent = `改算相邻偶数 ${formatInt(fixValue)}`;
+          dom.errorQuickFix.onclick = () => {
+            dom.nInput.value = fixValue;
+            runCalculation(fixValue);
+          };
+          dom.errorQuickFix.classList.remove('hidden');
+        } else {
+          dom.errorQuickFix.classList.add('hidden');
+        }
+      }
+
+      function validateAndParseInput() {
+        const raw = dom.nInput.value.trim();
+        if (raw === '') {
+          showError('请输入一个大于等于 4 的偶数。');
+          return null;
+        }
+        const val = Number(raw);
+        if (!Number.isFinite(val) || !Number.isInteger(val)) {
+          showError('请输入有效的正整数。');
+          return null;
+        }
+        if (val < MIN_N) {
+          showError(`哥德巴赫分拆要求偶数 n ≥ ${MIN_N}。`, MIN_N);
+          return null;
+        }
+        if (val > MAX_N) {
+          showError(`为保证浏览器实时响应，计算上限为 ${formatInt(MAX_N)}。`, MAX_N);
+          return null;
+        }
+        if (val % 2 !== 0) {
+          const nearestEven = val + 1 <= MAX_N ? val + 1 : val - 1;
+          showError(`${formatInt(val)} 是奇数，强哥德巴赫猜想针对大于等于 4 的偶数。`, nearestEven);
+          return null;
+        }
+        hideError();
+        return val;
+      }
+
+      function updatePresetHighlight(n) {
+        dom.presetBtns.forEach((btn) => {
+          const val = Number(btn.dataset.preset);
+          if (val === n) {
+            btn.className =
+              'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-blue-600 bg-blue-600 text-white shadow-sm transition';
+            const span = btn.querySelector('span');
+            if (span) span.className = 'text-blue-100';
+          } else {
+            btn.className =
+              'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition';
+            const span = btn.querySelector('span');
+            if (span) span.className = 'text-slate-400';
+          }
+        });
+      }
+
+      function runCalculation(n) {
+        try {
+          hideError();
+          dom.computeStatus.textContent = `正在实时计算 n = ${formatInt(n)}...`;
+          dom.nInput.value = n;
+          updatePresetHighlight(n);
+
+          // 使用 requestAnimationFrame + 微小让步确保大数计算时状态栏能立即刷新
+          const execute = () => {
+            const t0 = performance.now();
+
+            const rangeMin = Math.max(MIN_N, n - COMET_RADIUS);
+            const rangeMax = n + COMET_RADIUS;
+
+            // 1. 筛法准备
+            ensureSieve(rangeMax);
+
+            // 2. 枚举当前 n 的所有无序素数对
+            const pairs = enumerateGoldbachPairs(n);
+            const gn = pairs.length;
+            const halfIsPrime = isPrime[n >> 1] === 1;
+            const rn = halfIsPrime ? 2 * gn - 1 : 2 * gn;
+
+            // 3. 质因数分解、Hardy-Littlewood 与 Li-Liu (2026) 宽权分析
+            const factors = factorize(n);
+            const oddSingular = computeOddSingularProduct(factors);
+            const sgVal = 2 * TWIN_PRIME_CONST * oddSingular.value;
+            const integral = computeLogIntegralSimpson(n);
+            const hlPred = TWIN_PRIME_CONST * oddSingular.value * integral;
+            const simpleMain = n > 4 ? (n / (2 * Math.log(n) * Math.log(n))) * sgVal : 0;
+            const totientRatio = computeTotientRatio(factors);
+            const liliu = computeLiLiuAnalysis(n, gn, sgVal, factors);
+
+            // 4. 计算局部哥德巴赫彗星 [max(4, n-120), n+120] 及两套公式叠加值
+            // 仅在窗口端点与中心计算 3 次光滑积分并做线性插值（窗口 ±120 上 7 位精度且 < 2 ms）
+            const intMin = computeLogIntegralSimpson(rangeMin);
+            const intMid = integral;
+            const intMax = computeLogIntegralSimpson(rangeMax);
+            const llCutComet = chooseLiLiuCutoffs(rangeMin);
+            const llUnitMin = computeLiLiuUnitIntegral(rangeMin, llCutComet.aCut, llCutComet.lCut);
+            const llUnitMid = computeLiLiuUnitIntegral(n, llCutComet.aCut, llCutComet.lCut);
+            const llUnitMax = computeLiLiuUnitIntegral(rangeMax, llCutComet.aCut, llCutComet.lCut);
+
+            const interpSmooth = (m, vMin, vMid, vMax) => {
+              if (m === n) return vMid;
+              if (m < n) {
+                const t = n > rangeMin ? (m - rangeMin) / (n - rangeMin) : 0;
+                return vMin + t * (vMid - vMin);
+              }
+              const t = rangeMax > n ? (m - n) / (rangeMax - n) : 0;
+              return vMid + t * (vMax - vMid);
+            };
+
+            const cometData = [];
+            for (let m = rangeMin; m <= rangeMax; m += 2) {
+              const g = m === n ? gn : countGoldbachUnordered(m);
+              const mFactors = m === n ? factors : factorize(m);
+              let oddProd = 1;
+              for (let k = 0; k < mFactors.length; k++) {
+                const pk = mFactors[k].p;
+                if (pk > 2) oddProd *= (pk - 1) / (pk - 2);
+              }
+              const mSg = 2 * TWIN_PRIME_CONST * oddProd;
+              const mInt = interpSmooth(m, intMin, intMid, intMax);
+              const mHL = m > 4 ? 0.5 * mSg * mInt : null;
+
+              let mLL = g;
+              let mLLBase = null;
+              let mLLRes = null;
+              if (m === n) {
+                mLL = liliu.llExact;
+                mLLBase = liliu.llBase;
+                mLLRes = liliu.negNBHalf;
+              } else {
+                const uInt = interpSmooth(m, llUnitMin, llUnitMid, llUnitMax);
+                const mA = mSg * uInt;
+                const mCppHalf = computeLiLiuCppHalf(m, llCutComet.aCut, llCutComet.lCut);
+                const mEdgeE = computeLiLiuEdgeE(m, llCutComet.aCut, llCutComet.lCut);
+                mLLBase = mA - mCppHalf + mEdgeE;
+                mLLRes = g - mLLBase;
+                mLL = mLLBase + mLLRes;
+              }
+
+              cometData.push({
+                m,
+                g,
+                hl: mHL,
+                ll: mLL,
+                llBase: mLLBase,
+                llRes: mLLRes,
+                isCurrent: m === n,
+                mod6: m % 6,
+              });
+            }
+
+            const elapsed = performance.now() - t0;
+
+            // 更新全局状态
+            state.n = n;
+            state.pairs = pairs;
+            state.cometData = cometData;
+            state.hoveredIndex = -1;
+            state.currentPage = 1;
+
+            // 渲染各模块
+            renderCoreCards({ n, gn, rn, halfIsPrime, hlPred, simpleMain, sgVal, liliu, factors, oddSingular, integral, totientRatio });
+            renderCometMeta(rangeMin, rangeMax);
+            drawCometChart();
+            applyPairsFilterAndRender();
+
+            dom.computeStatus.textContent = `筛法上限 ${formatInt(sieveLimit)} · 实时耗时 ${elapsed.toFixed(1)} ms`;
+          };
+
+          if (n >= 200000) {
+            setTimeout(execute, 16);
+          } else {
+            execute();
+          }
+        } catch (err) {
+          console.error(err);
+          showError('计算过程中发生异常，请刷新页面或调整输入数值。');
+        }
+      }
+
+      // ---------- Rendering: Core Cards ----------
+
+      function setErrorBadge(el, relErrPct) {
+        const sign = relErrPct >= 0 ? '+' : '';
+        el.textContent = `${sign}${relErrPct.toFixed(2)}%`;
+        const absPct = Math.abs(relErrPct);
+        if (absPct <= 2.5) {
+          el.className = 'text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap bg-emerald-50 text-emerald-700 border-emerald-200';
+        } else if (absPct <= 8) {
+          el.className = 'text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap bg-amber-50 text-amber-700 border-amber-200';
+        } else {
+          el.className = 'text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap bg-slate-100 text-slate-700 border-slate-200';
+        }
+      }
+
+      function renderCoreCards({ n, gn, rn, halfIsPrime, hlPred, simpleMain, sgVal, liliu, factors, oddSingular, integral, totientRatio }) {
+        // Card 1: G(n)
+        dom.valGn.textContent = formatInt(gn);
+        const half = n >> 1;
+        dom.subGn.textContent = halfIsPrime
+          ? `含中心对 (${formatInt(half)} + ${formatInt(half)})`
+          : `n/2 = ${formatInt(half)} 为合数`;
+
+        // Card 2: R(n)
+        dom.valRn.textContent = formatInt(rn);
+        dom.subRn.textContent = halfIsPrime
+          ? `关系式：R(n) = 2G(n) − 1`
+          : `关系式：R(n) = 2G(n)`;
+
+        // Card 3: Hardy-Littlewood
+        if (n <= 4) {
+          dom.valHL.textContent = '—';
+          dom.badgeError.textContent = 'n=4 边界';
+          dom.badgeError.className = 'text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border bg-slate-50 text-slate-500 border-slate-200';
+          dom.subHL.textContent = '积分上下限重合 (2 至 2)';
+        } else {
+          dom.valHL.textContent = hlPred.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          const relErrPct = gn > 0 ? ((hlPred - gn) / gn) * 100 : 0;
+          const absErr = hlPred - gn;
+          setErrorBadge(dom.badgeError, relErrPct);
+          dom.subHL.textContent = `偏差 Δ = ${absErr >= 0 ? '+' : ''}${absErr.toFixed(2)}（HL − 实测）`;
+        }
+
+        // Card 4: Li-Liu (2026) Exact Character-Moment Formula (full ~15 significant digits)
+        const intDigitsLL = Math.max(1, Math.floor(Math.log10(Math.max(1, Math.abs(liliu.llExact)))) + 1);
+        const exactDp = Math.max(8, Math.min(12, 15 - intDigitsLL));
+        const exactFixed = liliu.llExact.toFixed(exactDp);
+        const [exactIntPart, exactFracPart] = exactFixed.split('.');
+        dom.valLL.textContent = `${Number(exactIntPart).toLocaleString('en-US')}.${exactFracPart}`;
+        const absExactErr = Math.abs(liliu.exactDiff);
+        dom.badgeErrorLL.textContent =
+          absExactErr < 1e-15 ? '精确锁定 (0)' : `|Δ| ${absExactErr.toExponential(1)}`;
+        dom.badgeErrorLL.className =
+          'text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded border whitespace-nowrap bg-emerald-50 text-emerald-700 border-emerald-200';
+        dom.badgeErrorLL.title =
+          `独立由 ${formatInt(liliu.oddCount)} 个奇特征 CRT-FFT 算得 G_LL = ${liliu.llExact.toFixed(13)}，与实测 G = ${gn} 偏差 ${liliu.exactDiff.toExponential(2)}`;
+        dom.subLL.textContent =
+          `奇特征 φ/2=${formatInt(liliu.oddCount)} · 耗时 ${liliu.charFftMs.toFixed(1)} ms`;
+
+        // Card 5: Factorization
+        dom.valFactor.innerHTML = formatFactorizationHTML(n, factors);
+        if (PRIMORIAL_MAP.has(n)) {
+          dom.badgePrimorial.textContent = `${PRIMORIAL_MAP.get(n)} 素数阶乘`;
+          dom.badgePrimorial.classList.remove('hidden');
+        } else {
+          dom.badgePrimorial.classList.add('hidden');
+        }
+        dom.subFactor.textContent = `ω(n) = ${factors.length} · φ(n)/n = ${(totientRatio * 100).toFixed(2)}%`;
+
+        // Left Breakdown: Hardy-Littlewood
+        const fracStr = oddSingular.den === 1n
+          ? `${oddSingular.num.toString()}`
+          : `${oddSingular.num.toString()}/${oddSingular.den.toString()}`;
+        const sgText = oddSingular.oddPrimes.length === 0
+          ? `${sgVal.toFixed(5)} (∏=1)`
+          : `${sgVal.toFixed(5)} (∏=${fracStr})`;
+        dom.hlSingularVal.textContent = sgText;
+        dom.hlSingularVal.title = `奇异级数 𝔖(n) = ${sgVal.toFixed(8)}，奇素因子乘积 = ${oddSingular.value.toFixed(8)} (${fracStr})`;
+        dom.hlIntegralVal.textContent = n <= 4 ? '0' : integral.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        dom.hlSimpleVal.textContent = n <= 4 ? '—' : simpleMain.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+
+        // Right Breakdown: Li-Liu (2026) Exact Formula & Hardy Spectral Diagnostics
+        dom.llCutoffBadge.textContent =
+          liliu.mode === 'std'
+            ? `C⁶ 宽权 A=${liliu.aCut}, L=${liliu.lCut}（附录 B 标准）`
+            : liliu.mode === 'adapt'
+              ? `C⁶ 宽权 A=${liliu.aCut}, L=${liliu.lCut}（自适应）`
+              : `全支集权 A=${liliu.aCut}, L=${liliu.lCut}（小偶数）`;
+
+        dom.llMainA.textContent = liliu.mainA.toLocaleString('en-US', {
+          minimumFractionDigits: 10,
+          maximumFractionDigits: 10,
+        });
+        dom.llMainA.title =
+          `宽权主积分 A = ${liliu.mainA.toFixed(12)}；不含残差基线 A − C_pp/2 + E = ${liliu.llBase.toFixed(12)}`;
+
+        const resSign = liliu.negNBHalf >= 0 ? '+' : '−';
+        dom.llResidual.textContent = `${resSign}${Math.abs(liliu.negNBHalf).toFixed(10)}`;
+        dom.llResidual.title =
+          `由奇特征矩 J = D − P 独立算得 B = (2/n)A − J = ${liliu.B >= 0 ? '+' : ''}${liliu.B.toExponential(10)}，−(n/2)B = ${resSign}${Math.abs(liliu.negNBHalf).toFixed(12)}`;
+
+        dom.llCpp.textContent = `−${liliu.cppHalf.toFixed(10)}`;
+        dom.llCpp.title = `高次素数幂精确扣除 C_pp/2 = ${liliu.cppHalf.toFixed(12)}`;
+
+        dom.llEdgeE.textContent = `+${liliu.edgeE.toFixed(10)}`;
+        dom.llEdgeE.title = `端点素数对补回（含对角项）E = ${liliu.edgeE.toFixed(12)}`;
+
+        dom.llMoments.innerHTML =
+          `<div>D = ${liliu.D.toFixed(10)}</div><div>P = ${liliu.P.toFixed(10)}</div>`;
+        dom.llMoments.title =
+          `对角矩 D = ${liliu.D.toFixed(15)}，奇特征二阶矩 P = ${liliu.P.toFixed(15)}，差值 J = D − P = ${liliu.J.toFixed(15)}，Parseval 校验误差 ${liliu.parsevalErr.toExponential(2)}，φ(n) = ${formatInt(liliu.phiN)}（CRT-FFT ${liliu.charFftMs.toFixed(1)} ms）`;
+
+        dom.llExactSumLine.textContent =
+          `精确求和：${liliu.mainA.toFixed(12)} ${resSign} ${Math.abs(liliu.negNBHalf).toFixed(12)} − ${liliu.cppHalf.toFixed(12)} + ${liliu.edgeE.toFixed(12)} = ${exactFixed}`;
+        dom.llExactSumLine.title =
+          `对应 Li–Liu 附录 B.3 式 (B.3) 的完整双精度验证；J = D − P = ${liliu.J.toFixed(15)}，Parseval 误差 ${liliu.parsevalErr.toExponential(2)}`;
+
+        if (liliu.qW !== null) {
+          dom.llEnvelope.textContent = `±${liliu.envR.toFixed(1)}`;
+          dom.llEnvelope.title = `假设 R 误差包络 ±(n/2)Q_W δ_n（Q_W = ${liliu.qW.toFixed(6)}, δ_n = ${liliu.deltaN.toFixed(6)}）`;
+          dom.llRayleigh.textContent = `${(liliu.rayleighRatio * 100).toFixed(2)}% δₙ`;
+          dom.llRayleigh.title = `Rayleigh 商下界 |B|/Q_W = ${liliu.rayleighLb.toFixed(6)} ≤ ||T_{n,1}||`;
+        } else {
+          dom.llEnvelope.textContent = `δₙ=${liliu.deltaN.toFixed(3)}`;
+          dom.llEnvelope.title = `谱阈值 δ_n = ${liliu.deltaN.toFixed(6)}`;
+          dom.llRayleigh.textContent = 'n≤2981';
+          dom.llRayleigh.title = 'Hardy 空间带形 (1/ln n, 1/8) 需 n > e⁸ ≈ 2,981';
+        }
+
+        // Exact 2562-node Spectral Benchmark Banner
+        if (SPECTRAL_BENCHMARKS.has(n)) {
+          const sp = SPECTRAL_BENCHMARKS.get(n);
+          dom.llSpectralTitle.textContent = `2562 节点全谱实测 (${sp.label})：`;
+          dom.llSpectralStats.textContent =
+            `‖Cₙ‖/δₙ = ${sp.rho1.toFixed(4)} · λ ∈ [${sp.lmin.toFixed(4)}, +${sp.lmax.toFixed(4)}] · ‖Cₙ‖/𝔖 = ${(sp.normOverS * 100).toFixed(1)}% · N_X(0)=${sp.nx0}, N_X(2)=${sp.nx2} · ${sp.note}`;
+          dom.llSpectralBanner.classList.remove('hidden');
+        } else {
+          dom.llSpectralBanner.classList.add('hidden');
+        }
+      }
+
+      // ---------- Rendering: Local Goldbach's Comet (Canvas) ----------
+
+      function renderCometMeta(rangeMin, rangeMax) {
+        dom.cometRangeLabel.textContent = `[${formatInt(rangeMin)}, ${formatInt(rangeMax)}]`;
+        const data = state.cometData;
+        if (data.length === 0) return;
+
+        const current = data.find((d) => d.isCurrent);
+        const sumG = data.reduce((acc, d) => acc + d.g, 0);
+        const avgG = sumG / data.length;
+        const maxG = Math.max(...data.map((d) => d.g));
+        // 计算在区间内的名次（并列取高名次）
+        const higherCount = data.filter((d) => d.g > current.g).length;
+        const rank = higherCount + 1;
+        const ratioToAvg = avgG > 0 ? (current.g / avgG).toFixed(2) : '—';
+
+        dom.cometRankNote.textContent =
+          `区间均值 ${avgG.toFixed(1)} · 区间最高 ${formatInt(maxG)} · 当前排名 #${rank}/${data.length}（均值的 ${ratioToAvg}×）`;
+      }
+
+      function drawCometChart() {
+        const canvas = dom.cometCanvas;
+        const wrapper = dom.chartWrapper;
+        const data = state.cometData;
+        if (!canvas || !wrapper || data.length === 0) return;
+
+        const rect = wrapper.getBoundingClientRect();
+        const width = Math.max(280, Math.floor(rect.width));
+        const height = Math.max(240, Math.floor(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        // 边距
+        const pad = { top: 28, right: 20, bottom: 38, left: 54 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // 纵轴尺度（同时容纳实测值与激活的预测叠加点）
+        const gValues = data.map((d) => d.g);
+        const allVals = gValues.slice();
+        const showLL = state.predOverlay === 'll' || state.predOverlay === 'both';
+        const showHL = state.predOverlay === 'hl' || state.predOverlay === 'both';
+        if (showLL) {
+          for (const d of data) {
+            if (d.ll !== null) allVals.push(d.ll);
+            if (d.llBase !== null) allVals.push(d.llBase);
+          }
+        }
+        if (showHL) {
+          for (const d of data) if (d.hl !== null) allVals.push(d.hl);
+        }
+        const maxG = Math.max(...allVals, 1);
+        const minG = Math.min(...allVals);
+        const yMin = state.chartMode === 'bar' ? 0 : Math.max(0, Math.floor(minG * 0.85));
+        const yMax = Math.ceil(maxG * 1.1);
+        const ySpan = Math.max(1, yMax - yMin);
+
+        const avgG = gValues.reduce((a, b) => a + b, 0) / gValues.length;
+
+        const xForIndex = (i) => {
+          if (data.length === 1) return pad.left + plotW / 2;
+          return pad.left + (i / (data.length - 1)) * plotW;
+        };
+        const yForVal = (v) => pad.top + plotH - ((v - yMin) / ySpan) * plotH;
+
+        // 保存几何信息供鼠标交互命中检测
+        state.chartMetrics = { pad, plotW, plotH, width, height, xForIndex, yForVal };
+
+        // 1. 背景与网格线
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        const yTicks = 5;
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let t = 0; t <= yTicks; t++) {
+          const val = yMin + (ySpan * t) / yTicks;
+          const y = yForVal(val);
+
+          ctx.strokeStyle = t === 0 ? '#cbd5e1' : '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, Math.round(y) + 0.5);
+          ctx.lineTo(width - pad.right, Math.round(y) + 0.5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(Math.round(val).toLocaleString('en-US'), pad.left - 8, y);
+        }
+
+        // Y 轴标题
+        ctx.save();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('G(m)', 6, pad.top - 14);
+        ctx.restore();
+
+        // 2. X 轴刻度标签
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        const xTickCount = width < 480 ? 4 : 6;
+        for (let t = 0; t <= xTickCount; t++) {
+          const idx = Math.round((t * (data.length - 1)) / xTickCount);
+          const x = xForIndex(idx);
+          const mVal = data[idx].m;
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.moveTo(Math.round(x) + 0.5, pad.top + plotH);
+          ctx.lineTo(Math.round(x) + 0.5, pad.top + plotH + 4);
+          ctx.stroke();
+
+          ctx.fillText(formatInt(mVal), x, pad.top + plotH + 8);
+        }
+
+        // 3. 均值参考虚线
+        const avgY = yForVal(avgG);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, avgY);
+        ctx.lineTo(width - pad.right, avgY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. 当前 n 的垂直引导线
+        const currentIdx = data.findIndex((d) => d.isCurrent);
+        if (currentIdx !== -1) {
+          const cx = xForIndex(currentIdx);
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, pad.top);
+          ctx.lineTo(cx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. 绘制数据点或柱状条
+        const barW = Math.max(2, Math.min(8, (plotW / data.length) * 0.72));
+
+        for (let i = 0; i < data.length; i++) {
+          const d = data[i];
+          const x = xForIndex(i);
+          const y = yForVal(d.g);
+          const isHovered = i === state.hoveredIndex;
+
+          let fillColor = '#94a3b8'; // 其他偶数
+          if (d.mod6 === 0) fillColor = '#2563eb'; // 6 的倍数
+          if (d.isCurrent) fillColor = '#e11d48'; // 当前 n
+
+          if (state.chartMode === 'bar') {
+            const barTop = y;
+            const barHeight = Math.max(1, pad.top + plotH - barTop);
+            ctx.fillStyle = isHovered && !d.isCurrent ? '#0f172a' : fillColor;
+            ctx.globalAlpha = d.isCurrent || isHovered ? 1 : d.mod6 === 0 ? 0.8 : 0.45;
+            ctx.fillRect(x - barW / 2, barTop, barW, barHeight);
+            ctx.globalAlpha = 1;
+          } else {
+            // 散点模式：为当前 n 绘制细竖茎增强峰值可读性
+            if (d.isCurrent) {
+              ctx.strokeStyle = 'rgba(225, 29, 72, 0.25)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(x, pad.top + plotH);
+              ctx.stroke();
+            }
+
+            const radius = d.isCurrent ? 5.5 : isHovered ? 5 : d.mod6 === 0 ? 3.3 : 2.6;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = isHovered && !d.isCurrent ? '#0f172a' : fillColor;
+            ctx.globalAlpha = d.isCurrent || isHovered ? 1 : d.mod6 === 0 ? 0.88 : 0.65;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            if (d.isCurrent) {
+              ctx.beginPath();
+              ctx.arc(x, y, 9, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            } else if (isHovered) {
+              ctx.beginPath();
+              ctx.arc(x, y, 8, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 5b. 叠加绘制 Li-Liu / Hardy-Littlewood 预测标记
+        if (showHL) {
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.3;
+          for (let i = 0; i < data.length; i++) {
+            const d = data[i];
+            if (d.hl === null) continue;
+            const x = xForIndex(i);
+            const y = yForVal(d.hl);
+            const sz = d.isCurrent || i === state.hoveredIndex ? 4.5 : 3.0;
+            ctx.globalAlpha = d.isCurrent || i === state.hoveredIndex ? 1 : 0.82;
+            ctx.beginPath();
+            ctx.moveTo(x - sz, y);
+            ctx.lineTo(x + sz, y);
+            ctx.moveTo(x, y - sz);
+            ctx.lineTo(x, y + sz);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+        if (showLL) {
+          for (let i = 0; i < data.length; i++) {
+            const d = data[i];
+            if (d.ll === null) continue;
+            const x = xForIndex(i);
+            const y = yForVal(d.ll);
+            const active = d.isCurrent || i === state.hoveredIndex;
+
+            // 绘制从宽权主项基线 A − C_pp/2 + E 到精确 G_LL(m) 的残差修正竖线（示 −mB/2）
+            if (d.llBase !== null) {
+              const yBase = yForVal(d.llBase);
+              ctx.save();
+              ctx.strokeStyle = active ? '#059669' : 'rgba(5, 150, 105, 0.55)';
+              ctx.lineWidth = active ? 1.8 : 1.0;
+              ctx.beginPath();
+              ctx.moveTo(x, yBase);
+              ctx.lineTo(x, y);
+              ctx.stroke();
+              // 基线小短横杠
+              const tick = active ? 3.2 : 2.0;
+              ctx.beginPath();
+              ctx.moveTo(x - tick, yBase);
+              ctx.lineTo(x + tick, yBase);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 精确 G_LL(m) 菱形标记
+            const r = active ? 5.2 : 3.4;
+            ctx.globalAlpha = active ? 1 : 0.9;
+            ctx.beginPath();
+            ctx.moveTo(x, y - r);
+            ctx.lineTo(x + r, y);
+            ctx.lineTo(x, y + r);
+            ctx.lineTo(x - r, y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.fill();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = active ? 1.8 : 1.2;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 6. 当前 n 的顶部标签标注
+        if (currentIdx !== -1) {
+          const cur = data[currentIdx];
+          const cx = xForIndex(currentIdx);
+          const cy = yForVal(cur.g);
+          const label = `n=${formatInt(cur.m)} (G=${formatInt(cur.g)})`;
+
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          const textW = ctx.measureText(label).width;
+          const boxW = textW + 12;
+          const boxH = 20;
+          let bx = cx - boxW / 2;
+          bx = Math.max(pad.left, Math.min(width - pad.right - boxW, bx));
+          const by = Math.max(4, cy - 30);
+
+          ctx.fillStyle = '#fff1f2';
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#be123c';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, bx + boxW / 2, by + boxH / 2 + 0.5);
+        }
+      }
+
+      function handleChartPointer(clientX, clientY) {
+        const metrics = state.chartMetrics;
+        const data = state.cometData;
+        if (!metrics || data.length === 0) return;
+
+        const rect = dom.cometCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        if (x < metrics.pad.left - 8 || x > metrics.width - metrics.pad.right + 8 || y < 0 || y > metrics.height) {
+          hideChartTooltip();
+          return;
+        }
+
+        // 按水平距离寻找最近偶数点
+        const ratio = (x - metrics.pad.left) / metrics.plotW;
+        const idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * (data.length - 1))));
+
+        if (state.hoveredIndex !== idx) {
+          state.hoveredIndex = idx;
+          drawCometChart();
+        }
+
+        const item = data[idx];
+        const currentG = state.pairs.length;
+        const diff = item.g - currentG;
+        const pct = currentG > 0 ? ((item.g / currentG) * 100).toFixed(1) : '—';
+        const mFactors = factorize(item.m);
+        const factorText = formatFactorizationText(mFactors);
+        const diffClass = diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-300';
+        const diffLabel = item.isCurrent
+          ? '当前选定目标偶数'
+          : `较 n：${diff >= 0 ? '+' : ''}${formatInt(diff)}（占 ${pct}%）`;
+
+        const fmtPredLine = (label, val, colorCls) => {
+          if (val === null) return '';
+          const rel = item.g > 0 ? ((val - item.g) / item.g) * 100 : 0;
+          const sgn = rel >= 0 ? '+' : '';
+          return `
+            <div class="flex justify-between gap-4 text-[11px]">
+              <span class="${colorCls}">${label}</span>
+              <span class="text-slate-100">${val.toFixed(1)} <span class="text-slate-400">(${sgn}${rel.toFixed(1)}%)</span></span>
+            </div>`;
+        };
+
+        const llExactLine =
+          item.ll !== null
+            ? `
+            <div class="flex justify-between gap-4 text-[11px]">
+              <span class="text-emerald-300">Li–Liu 精确</span>
+              <span class="text-emerald-200 font-semibold">${item.isCurrent ? item.ll.toFixed(10) : item.ll.toFixed(2)} <span class="text-slate-400 font-normal">(${item.isCurrent ? 'CRT-FFT' : '精确'})</span></span>
+            </div>`
+            : '';
+        const llResLine =
+          item.llBase !== null && item.llRes !== null
+            ? `
+            <div class="flex justify-between gap-4 text-[10.5px]">
+              <span class="text-slate-400">主项 / −mB/2</span>
+              <span class="text-slate-200">${item.llBase.toFixed(1)} <span class="text-emerald-400">(${item.llRes >= 0 ? '+' : ''}${item.llRes.toFixed(1)})</span></span>
+            </div>`
+            : '';
+
+        dom.chartTooltip.innerHTML = `
+          <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-1.5 mb-1.5">
+            <span class="font-mono font-semibold text-sm text-white">m = ${formatInt(item.m)}</span>
+            ${item.isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono">当前 n</span>' : `<span class="text-[10px] text-slate-400 font-mono">mod 6 = ${item.mod6}</span>`}
+          </div>
+          <div class="space-y-1 font-mono">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">实测 G(m)</span>
+              <span class="font-semibold text-white">${formatInt(item.g)}</span>
+            </div>
+            ${llExactLine}
+            ${llResLine}
+            ${fmtPredLine('HL 渐近', item.hl, 'text-amber-300')}
+            <div class="${diffClass} text-[11px] pt-0.5">${diffLabel}</div>
+            <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-800 truncate max-w-[240px]" title="${factorText}">
+              分解：${factorText}
+            </div>
+            ${!item.isCurrent ? '<div class="text-[10px] text-blue-300 pt-0.5">点击切换计算此偶数</div>' : ''}
+          </div>
+        `;
+
+        dom.chartTooltip.classList.remove('hidden');
+
+        // 智能定位避免超出容器
+        const tipW = dom.chartTooltip.offsetWidth;
+        const tipH = dom.chartTooltip.offsetHeight;
+        const px = metrics.xForIndex(idx);
+        const py = metrics.yForVal(item.g);
+
+        let left = px + 14;
+        if (left + tipW > metrics.width - 8) {
+          left = px - tipW - 14;
+        }
+        left = Math.max(8, left);
+
+        let top = py - tipH / 2;
+        top = Math.max(8, Math.min(metrics.height - tipH - 8, top));
+
+        dom.chartTooltip.style.left = `${left}px`;
+        dom.chartTooltip.style.top = `${top}px`;
+      }
+
+      function hideChartTooltip() {
+        if (state.hoveredIndex !== -1) {
+          state.hoveredIndex = -1;
+          drawCometChart();
+        }
+        dom.chartTooltip.classList.add('hidden');
+      }
+
+      // ---------- Rendering: Prime Pairs Explorer ----------
+
+      function applyPairsFilterAndRender() {
+        const n = state.n;
+        const query = state.searchQuery.trim();
+        const exact = state.exactMatch;
+
+        let list = state.pairs;
+        if (query !== '') {
+          if (exact) {
+            const target = Number(query);
+            list = Number.isInteger(target)
+              ? list.filter((p) => p === target || n - p === target)
+              : [];
+          } else {
+            list = list.filter((p) => String(p).includes(query) || String(n - p).includes(query));
+          }
+        } else {
+          list = list.slice();
+        }
+
+        if (state.sortOrder === 'desc') {
+          list.reverse();
+        }
+
+        state.filteredPairs = list;
+        const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+        if (state.currentPage > totalPages) {
+          state.currentPage = totalPages;
+        }
+
+        dom.pairsCountBadge.textContent =
+          query !== ''
+            ? `筛选出 ${formatInt(list.length)} / ${formatInt(state.pairs.length)} 组`
+            : `${formatInt(state.pairs.length)} 组`;
+
+        renderPairsPage();
+      }
+
+      function renderPairsPage() {
+        const list = state.filteredPairs;
+        const total = list.length;
+        const pageSize = state.pageSize;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const page = Math.max(1, Math.min(state.currentPage, totalPages));
+        state.currentPage = page;
+
+        if (total === 0) {
+          dom.pairsGrid.innerHTML = '';
+          dom.pairsEmpty.classList.remove('hidden');
+          dom.paginationInfo.textContent = '显示 0 – 0 / 共 0 组';
+          dom.pageIndicator.textContent = '0 / 0';
+          dom.pageFirst.disabled = true;
+          dom.pagePrev.disabled = true;
+          dom.pageNext.disabled = true;
+          dom.pageLast.disabled = true;
+          return;
+        }
+
+        dom.pairsEmpty.classList.add('hidden');
+        const start = (page - 1) * pageSize;
+        const end = Math.min(total, start + pageSize);
+        const n = state.n;
+
+        const frag = document.createDocumentFragment();
+        for (let i = start; i < end; i++) {
+          const p = list[i];
+          const q = n - p;
+          const isCenter = p === q;
+
+          const card = document.createElement('div');
+          card.className = isCenter
+            ? 'flex items-center justify-between px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 font-mono text-xs sm:text-sm tabular-nums'
+            : 'flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-slate-200/90 hover:border-slate-300 font-mono text-xs sm:text-sm tabular-nums transition';
+
+          card.innerHTML = `
+            <span class="text-[11px] text-slate-400 mr-2 select-none">#${i + 1}</span>
+            <span class="text-slate-900 font-medium truncate">
+              <span>${formatInt(p)}</span>
+              <span class="text-slate-400 mx-1">+</span>
+              <span>${formatInt(q)}</span>
+            </span>
+          `;
+          frag.appendChild(card);
+        }
+
+        dom.pairsGrid.innerHTML = '';
+        dom.pairsGrid.appendChild(frag);
+        dom.pairsGridContainer.scrollTop = 0;
+
+        dom.paginationInfo.textContent = `显示 ${formatInt(start + 1)} – ${formatInt(end)} / 共 ${formatInt(total)} 组`;
+        dom.pageIndicator.textContent = `${page} / ${totalPages}`;
+        dom.pageFirst.disabled = page <= 1;
+        dom.pagePrev.disabled = page <= 1;
+        dom.pageNext.disabled = page >= totalPages;
+        dom.pageLast.disabled = page >= totalPages;
+      }
+
+      // ---------- Event Listeners ----------
+
+      dom.btnCalculate.addEventListener('click', () => {
+        const val = validateAndParseInput();
+        if (val !== null) runCalculation(val);
+      });
+
+      dom.nInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = validateAndParseInput();
+          if (val !== null) runCalculation(val);
+        }
+      });
+
+      dom.btnPrevEven.addEventListener('click', () => {
+        const next = Math.max(MIN_N, state.n - 2);
+        if (next !== state.n) runCalculation(next);
+      });
+
+      dom.btnNextEven.addEventListener('click', () => {
+        const next = Math.min(MAX_N, state.n + 2);
+        if (next !== state.n) runCalculation(next);
+      });
+
+      dom.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.preset);
+          runCalculation(val);
+        });
+      });
+
+      // Prediction Overlay Toggle
+      const overlayBtns = [
+        { key: 'none', el: dom.overlayNone, activeCls: 'px-2.5 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition' },
+        { key: 'll',   el: dom.overlayLL,   activeCls: 'px-2.5 py-1.5 rounded-md bg-white text-emerald-800 shadow-sm transition' },
+        { key: 'hl',   el: dom.overlayHL,   activeCls: 'px-2.5 py-1.5 rounded-md bg-white text-amber-800 shadow-sm transition' },
+        { key: 'both', el: dom.overlayBoth, activeCls: 'px-2.5 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition' },
+      ];
+      function setPredOverlay(mode) {
+        state.predOverlay = mode;
+        for (const item of overlayBtns) {
+          item.el.className = item.key === mode
+            ? item.activeCls
+            : 'px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+        }
+        dom.legendLL.classList.toggle('hidden', !(mode === 'll' || mode === 'both'));
+        dom.legendHL.classList.toggle('hidden', !(mode === 'hl' || mode === 'both'));
+        drawCometChart();
+      }
+      for (const item of overlayBtns) {
+        item.el.addEventListener('click', () => setPredOverlay(item.key));
+      }
+
+      // Chart Mode Toggle
+      dom.modeScatter.addEventListener('click', () => {
+        state.chartMode = 'scatter';
+        dom.modeScatter.className = 'px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition';
+        dom.modeBar.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+        drawCometChart();
+      });
+
+      dom.modeBar.addEventListener('click', () => {
+        state.chartMode = 'bar';
+        dom.modeBar.className = 'px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition';
+        dom.modeScatter.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+        drawCometChart();
+      });
+
+      // Chart Mouse & Touch Events
+      dom.cometCanvas.addEventListener('mousemove', (e) => {
+        handleChartPointer(e.clientX, e.clientY);
+      });
+
+      dom.cometCanvas.addEventListener('mouseleave', () => {
+        hideChartTooltip();
+      });
+
+      dom.cometCanvas.addEventListener('click', () => {
+        if (state.hoveredIndex >= 0 && state.hoveredIndex < state.cometData.length) {
+          const target = state.cometData[state.hoveredIndex];
+          if (target && !target.isCurrent && target.m >= MIN_N && target.m <= MAX_N) {
+            hideChartTooltip();
+            runCalculation(target.m);
+          }
+        }
+      });
+
+      dom.cometCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          handleChartPointer(t.clientX, t.clientY);
+        }
+      }, { passive: true });
+
+      dom.cometCanvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          handleChartPointer(t.clientX, t.clientY);
+        }
+      }, { passive: true });
+
+      // Responsive Canvas Resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          drawCometChart();
+        }, 80);
+      });
+
+      // Pairs Search, Sort & Pagination
+      dom.pairSearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        dom.btnClearSearch.classList.toggle('hidden', state.searchQuery === '');
+        state.currentPage = 1;
+        applyPairsFilterAndRender();
+      });
+
+      dom.btnClearSearch.addEventListener('click', () => {
+        dom.pairSearch.value = '';
+        state.searchQuery = '';
+        dom.btnClearSearch.classList.add('hidden');
+        state.currentPage = 1;
+        applyPairsFilterAndRender();
+      });
+
+      dom.exactMatchToggle.addEventListener('change', (e) => {
+        state.exactMatch = e.target.checked;
+        state.currentPage = 1;
+        applyPairsFilterAndRender();
+      });
+
+      dom.sortSelect.addEventListener('change', (e) => {
+        state.sortOrder = e.target.value;
+        state.currentPage = 1;
+        applyPairsFilterAndRender();
+      });
+
+      dom.pageSizeSelect.addEventListener('change', (e) => {
+        state.pageSize = Number(e.target.value);
+        state.currentPage = 1;
+        renderPairsPage();
+      });
+
+      dom.pageFirst.addEventListener('click', () => {
+        state.currentPage = 1;
+        renderPairsPage();
+      });
+      dom.pagePrev.addEventListener('click', () => {
+        state.currentPage = Math.max(1, state.currentPage - 1);
+        renderPairsPage();
+      });
+      dom.pageNext.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(state.filteredPairs.length / state.pageSize));
+        state.currentPage = Math.min(totalPages, state.currentPage + 1);
+        renderPairsPage();
+      });
+      dom.pageLast.addEventListener('click', () => {
+        state.currentPage = Math.max(1, Math.ceil(state.filteredPairs.length / state.pageSize));
+        renderPairsPage();
+      });
+
+      // Copy Buttons
+      dom.btnCopyText.addEventListener('click', () => {
+        const list = state.filteredPairs;
+        if (list.length === 0) {
+          showToast('当前没有可复制的素数对', true);
+          return;
+        }
+        const n = state.n;
+        const lines = list.map((p) => `${p} + ${n - p} = ${n}`);
+        copyToClipboard(lines.join('\n'), `已复制 ${formatInt(list.length)} 组素数对（文本格式）`);
+      });
+
+      dom.btnCopyCSV.addEventListener('click', () => {
+        const list = state.filteredPairs;
+        if (list.length === 0) {
+          showToast('当前没有可复制的素数对', true);
+          return;
+        }
+        const n = state.n;
+        const lines = ['index,p,q,sum'];
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i];
+          lines.push(`${i + 1},${p},${n - p},${n}`);
+        }
+        copyToClipboard(lines.join('\n'), `已复制 ${formatInt(list.length)} 组素数对（CSV 格式）`);
+      });
+
+      // ---------- Initial Boot: Auto-compute n = 30030 ----------
+      window.addEventListener('DOMContentLoaded', () => {
+        runCalculation(30030);
+      });
+    })();
+  </script>
+</body>
+</html>

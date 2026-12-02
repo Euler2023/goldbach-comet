@@ -1,0 +1,671 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,microtype,placeins,caption}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
+\DeclareCaptionFont{kai}{\sffamily\kaishu}
+\DeclareCaptionFont{heibf}{\sffamily\heiti\bfseries}
+\captionsetup{font={footnotesize},labelfont={heibf},textfont={kai},labelsep=quad,skip=6pt}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}{命题}
+\newtheorem{corollary}{推论}
+\theoremstyle{remark}
+\newtheorem*{remark}{注}
+\renewcommand{\proofname}{证明}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Sg}{\mathfrak S}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{1em}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\title{素数阶乘倍数处的哥德巴赫分拆峰值\\[3pt]\large 固定偏移的例外密度与整块最大值}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+
+\begin{abstract}
+设 $r(N)$ 为正偶数 $N$ 表示为两个素数之和的无序分拆数，$P=\prod_{p\le x}p$（$x=p_n$，$n\ge2$）为第 $n$ 个素数阶乘。Wang--Huang--Dai 在关于哥德巴赫彗星分形结构的数值研究中提出了猜想~2，认为区块 $\{Pk,\,Pk+2,\,\ldots,\,Pk+P-2\}$ 的首项 $r(Pk)$ 通常严格大于其余各项 $r(Pk+i)$。本文在自然密度意义下的无权 Hardy--Littlewood 渐近假设~(H) 下，对该现象作出系统的定量刻画。
+
+首先，借助 Li--Liu 在广义黎曼猜想与谱假设~S 或~R 下建立的 Hardy 空间算子范数估计，我们通过拓宽光滑权函数并在二进区间上控制端点素数对，严格证明了假设~(H)。在此基础上进一步证明：（i）对每个允许偏移 $i\in\{2,4,\ldots,P-2\}$，逆序例外并非有限个，而是无穷多个且占有严格为正的自然密度 $d_{n,i}>0$；但该密度一致满足 $d_{n,i}\ll(\log x)^{-2}$，且由仅缺失素因子 $x$ 的偏移族 $i=jP/x$（$1\le j<x$）达到匹配下界 $d_{n,i}\asymp(\log x)^{-2}$；（ii）在整块同时比较下，首项 $r(Pk)$ 保持整个区块严格最大值的自然密度 $s_n$ 对任意固定正整数 $A$ 均满足 $s_n\ll_A(\log x)^{-A}$，即随 $x\to\infty$ 以快于 $(\log x)^{-1}$ 任意次幂的速度趋于零；（iii）对首个非平凡模数 $P=6$，给出可由精确有理数运算复验的显式区间 $\frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}$。文末结合 $N\le 3\times10^7$ 的精确分拆计算、$N\le 1.2\times10^8$ 的奇异级数筛算与概率模型抽样对上述结论进行数值与可视化检验，并在附录中结合四个代表偶数 $N=30030,\,170100,\,170166,\,170170$ 解析 Li--Liu 附录~B 的宽权分解、谱热图结构与零点计数规律。
+
+\medskip
+\noindent\textbf{关键词：}哥德巴赫分拆；素数阶乘；自然密度；Hardy--Littlewood 奇异级数；谱零点计数\\
+\noindent\textbf{2020 数学主题分类：}Primary 11P32;\ Secondary 11N37, 11K65
+\end{abstract}
+
+\section{引言与主要结果}\label{sec:intro}
+
+\subsection{算术动机与核心问题}
+对任意正偶数 $N$，令
+\[
+ r(N)=\#\{(p,q):p\le q\text{ 为素数},\ p+q=N\}
+\]
+表示 $N$ 的无序哥德巴赫分拆数（例如 $r(100)=6$，沿用文献~\cite{WangHuangDai} 的无序约定）。观察“哥德巴赫彗星”散点图时，一个最直观的算术现象是：$N$ 所含的小奇素因子越多，$r(N)$ 就越容易显著偏高，从而形成醒目的局部峰值。这一现象背后的初等原因十分直白：对任意奇素数 $p$，若考虑不等于 $p$ 的素数对 $(q_1,q_2)$ 满足 $q_1+q_2=N$，则两加数均不被 $p$ 整除的条件归结为 $q_1\not\equiv 0\pmod p$ 且 $q_1\not\equiv N\pmod p$。当 $p\mid N$ 时，这两个同余限制合二为一，仅排除 $1$ 个剩余类；而当 $p\nmid N$ 时，两者互异，共排除 $2$ 个剩余类。因此在模 $p$ 局部密度中，$p\mid N$ 相对于 $p\nmid N$ 会带来一个严格大于 $1$ 的增益因子
+\[
+ \frac{1-1/p}{1-2/p}=\frac{p-1}{p-2}>1.
+\]
+记第 $n$ 个素数为 $x=p_n$（$n\ge2$），并记第 $n$ 个素数阶乘为 $P=\prod_{p\le x}p$。因为 $P$ 一次性集齐了所有不超过 $x$ 的素因子，在每个长度为 $P$ 的偶数区块
+\[
+ \{Pk,\ Pk+2,\ \ldots,\ Pk+P-2\}
+\]
+中，首项 $Pk$ 享有全部小奇素数 $2<p\le x$ 的完整增益乘积 $\prod_{2<p\le x}\frac{p-1}{p-2}$；而区块内任意偏移项 $Pk+i$（其中 $i\in\{2,4,\ldots,P-2\}$，下文称这类 $i$ 为\emph{允许偏移}）因 $0<i<P$ 至少缺少一个小奇素因子 $p\le x$，在小素数层面天然处于劣势。Wang--Huang--Dai~\cite{WangHuangDai} 在研究哥德巴赫彗星的层次分形结构时据此提出了猜想~2：对任意 $n\ge2$ 与允许偏移 $i$，均有 $r(Pk)>r(Pk+i)$，“仅有少量例外分布于整个序列之中”。
+
+面对上述猜想，读者自然会关心两个最核心的定量问题：
+\begin{enumerate}
+\item \emph{例外究竟只有有限个，还是有无穷多个、甚至具有正的自然密度？}
+\item \emph{当 $n$ 增大、区块随之呈指数膨胀时，首项 $r(Pk)$ 还能否在绝大多数区块内守住整块最大值？}
+\end{enumerate}
+本文在自然的渐近假设下对这两个问题给出直接而明确的回答。
+
+首先，\textbf{例外绝非有限个，而是无穷多个，并且对每一个允许偏移 $i$ 都占有严格为正的自然密度。}其算术机理同样清晰：对固定的 $n$ 而言，缺失小素数 $p\le x$ 所带来的局部劣势至多是一个有限的常数因子，而大于 $x$ 的素数有无穷多个，且乘积 $\prod_{q>x}\frac{q-1}{q-2}$ 发散至无穷大。由中国剩余定理，总存在正密度的正整数 $k$，使得偏移项 $Pk+i$ 同时被若干个大于 $x$ 的素数整除、而首项 $Pk$ 避开这些素数，从而凭借大素数带来的累积增益反超首项。例如在首个非平凡情形 $P=6$（$x=3$）中，偏移项 $6k+4$ 缺失素因子 $3$ 仅损失 $2$ 倍，但只要 $6k+4$ 同时被 $5,7,11,13,17$ 整除，便获得
+\[
+ \frac{4}{3}\cdot\frac{6}{5}\cdot\frac{10}{9}\cdot\frac{12}{11}\cdot\frac{16}{15}
+ =\frac{1024}{495}>2
+\]
+的净增益；只要其余大素数的净贡献非负，便立即触发严格逆序 $r(6k+4)>r(6k)$。事实上，第~\ref{sec:numerics} 节的精确计算表明，这一五素数构造正是真实分拆序列中首个奇异级数逆序 $170166$ 与 $170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$ 的直接来源。
+
+其次，\textbf{单偏移例外密度虽严格为正，却确实非常小；但在整块同时比较下，首项保持最大值的优势会随 $n$ 增大而迅速消失。}具体而言，单个固定偏移 $i$ 的例外密度一致满足 $0<d_{n,i}\ll(\log x)^{-2}$，且该阶是最优的（由仅缺少素因子 $x$ 的偏移族 $i=jP/x$ 达到）。然而随着 $n$ 增大，同一区块内仅这一族最易逆序的偏移就有 $x-1$ 个；将它们同时纳入同一区块比较后，“至少有一个偏移反超首项”成为压倒性常态，首项 $r(Pk)$ 保持整块严格最大值的自然密度 $s_n$ 以快于 $(\log x)^{-1}$ 任意次幂的速度趋于零。由此可见，Wang--Huang--Dai 猜想~2 在固定单个偏移的弱意义下具有很小的正例外密度，而在整块最大值的强意义下，当 $n$ 增大时不再成立。
+
+\subsection{记号、渐近假设与主要定理}
+对正整数集的子集 $E\subset\ZZ_{\ge1}$，若极限存在，分别记其自然密度与上自然密度为
+\[
+ \dd(E)=\lim_{K\to\infty}\frac{\#(E\cap[1,K])}{K},\qquad
+ \overline{\dd}(E)=\limsup_{K\to\infty}\frac{\#(E\cap[1,K])}{K}.
+\]
+对固定整数 $n\ge2$ 与允许偏移 $i\in\{2,4,\ldots,P-2\}$，定义单偏移例外密度与整块首项严格胜出密度为
+\[
+ d_{n,i}=\dd\{k\ge1:r(Pk+i)\ge r(Pk)\},\quad
+ s_n=\dd\{k\ge1:r(Pk)>r(Pk+i)\ \text{对所有允许偏移}\, i\}.
+\]
+全文涉及的自然密度均按“先固定 $n$、再令 $K\to\infty$”的顺序取极限。
+
+记孪生素数常数为 $C_2=\prod_{p>2}(1-(p-1)^{-2})$，并按 Hardy--Littlewood~\cite{HardyLittlewood1923}（亦见专著~\cite{PanPan1981}）定义无序分拆主项与奇异级数：
+\[
+ F(N)=\frac{N}{2\log^2N}\Sg(N),\qquad
+ \Sg(N)=2C_2\prod_{\substack{p\mid N\\p>2}}\frac{p-1}{p-2}.
+\]
+本文定量分析所依赖的渐近前提是如下自然密度版本的 Hardy--Littlewood 假设：
+\begin{equation}
+ \frac{r(N)}{F(N)}\longrightarrow 1\qquad\text{（偶数}\,N\to\infty\,\text{时依自然密度收敛），}\tag{H}
+\end{equation}
+即对任意 $\varepsilon>0$，集合 $\{N\in2\ZZ_{\ge1}:|r(N)/F(N)-1|>\varepsilon\}$ 在全体正偶数中具有零自然密度。显然，经典的逐点无权 Hardy--Littlewood 渐近公式立即蕴含~(H)；第~\ref{sec:weights} 节将严格证明，在 Li--Liu~\cite{LiLiu2026} 的条件框架下（无论是广义黎曼猜想 GRH 结合谱假设~S 或~R，抑或借助其最新平移带形区域上的几乎所有假设~R 仅在 GRH 下），均可由其加权残差算子范数估计导出假设~(H)。
+
+本文的主要定量结论如下。
+
+\begin{theorem}\label{th:main}
+在假设~\textup{(H)} 下，所有密度 $d_{n,i}$ 与 $s_n$ 均存在，且将 $d_{n,i}$ 定义中的 $\ge$ 换为 $>$ 不改变其值。进一步有：
+\begin{enumerate}
+\item 对任意允许偏移 $i$，均有 $0<d_{n,i}\ll (\log x)^{-2}$，且上界的隐含常数是绝对的；特别地，对 $i=jP/x$（$1\le j<x$）这一族偏移，有 $d_{n,i}\asymp (\log x)^{-2}$，其中上下界的隐含常数均为绝对常数（与 $n,j$ 无关）。
+\item 对任意固定的正整数 $A$，当 $x\to\infty$ 时，有 $s_n\ll_A (\log x)^{-A}$。
+\item 在首个非平凡情形 $P=6$（即 $n=2$）下，有显式界
+\[
+ \frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}.
+\]
+\end{enumerate}
+\end{theorem}
+
+本文其余部分安排如下。第~\ref{sec:weights} 节严格证明如何由 Li--Liu~\cite{LiLiu2026} 的加权算子范数估计导出无权密度假设~(H)。第~\ref{sec:law} 节建立 $d_{n,i}$ 的精确独立随机级数表示，并证明各密度的存在性、无原子性与严格正性；随后第~\ref{sec:fixed}--\ref{sec:mod6} 节依次证明定理~\ref{th:main} 的三项结论，其中第~\ref{sec:mod6} 节给出模六情形可完全由有理数运算核验的双边显式界。第~\ref{sec:numerics} 节通过 $N\le 3\times10^7$ 的精确分拆计算、$N\le 1.2\times10^8$ 的奇异级数筛算与概率模型抽样呈现数值对照与可视化诊断。最后，附录~\ref{app:liliu} 结合四个代表偶数 $N=30030,\,170100,\,170166,\,170170$ 同图解析 Li--Liu~\cite{LiLiu2026} 附录~B 中的宽权分解、谱热图几何结构与零点计数规律。
+
+\section{由加权分拆公式推导假设~(H)}\label{sec:weights}
+在 Li--Liu~\cite{LiLiu2026} 的条件证明框架中，针对支集位于 $[1/3,2/3]$ 的固定光滑对称权函数 $\phi$，作者研究加权有序哥德巴赫相关量
+\[
+ G_\phi(N)=\frac{1}{N}\sum_{\substack{a+b=N\\(ab,N)=1}}
+       \Lambda(a)\Lambda(b)\phi(a/N)\phi(b/N),
+\]
+并借助模 $N$ 奇 Dirichlet 特征族 $\mathcal X_N^-=\{\chi\bmod N:\chi(-1)=-1\}$ 将其精确分解为对角项与特征二阶矩之差 $G_\phi(N)=D_\phi(N)-P_\phi(N)$（\cite[引理~3.1]{LiLiu2026}）。对满足 $\mathrm{GRH}(N)$ 的偶数 $N>e^{10}$，记 $\alpha_N=1/\log N$、$\beta=1/8$ 与 $\Delta_N=\beta-\alpha_N$，并在带形区域 $S_N=\{s\in\CC:\alpha_N<\operatorname{Re}s<\beta\}$ 上的 Hardy 空间 $H_N=H^2(S_N)$ 中构造紧自伴 Hilbert--Schmidt 残差算子 $T_N$（\cite[命题~5.3]{LiLiu2026}）。该算子的积分核为 $E_N(s,\bar z)/[(1+s)(1+\bar z)]$，其中算术残差核 $E_N(s,z)=P_N(s,z)-D_N(s+z)-K_N(s,z)$ 仅依赖于 $N$，与权函数的选取无关。相应地，记谱函数为
+\[
+ X_N(q)=\det\!\Bigl(I-\frac{4q(1-q)}{\delta_N^2}\,T_N^2\Bigr),\qquad
+ \delta_N=\sqrt{\frac{\Sg(N)(\log N)^3}{N}}.
+\]
+在 $\mathrm{GRH}(N)$ 与谱假设~S 或~R 下，\cite[定理~6.1 及定理~1.1--1.2]{LiLiu2026} 给出了算子范数估计 $\|T_N\|=o(\Sg(N))$（具体地，假设~S 下 $\|T_N\|\le \Sg(N)/(\sqrt{3}\,h(N))$，假设~R 下 $\|T_N\|\le \delta_N$）。
+
+本节严格证明上述算子范数界足以蕴含本文所需的无权密度假设~(H)。当然，若读者希望保持后续论证的独立性，亦可直接以~(H) 作为定理~\ref{th:main} 的前提。
+
+\begin{proposition}\label{prop:H}
+设对所有充分大的偶数 $N$ 均满足 $\mathrm{GRH}(N)$，且 Li--Liu~\cite{LiLiu2026} 构造的 Hardy 空间残差算子满足 $\|T_N\|=o(\Sg(N))$（特别地，当 $\mathrm{GRH}$ 与谱假设~\textup{S} 或~\textup{R} 同时成立时该条件自动满足）。则无权无序哥德巴赫分拆数 $r(N)$ 满足密度渐近假设~\textup{(H)}。
+\end{proposition}
+
+\begin{proof}
+证明分四个步骤进行：先将权函数拓宽至 $(0,1)$ 内任意紧区间并建立残差二次型恒等式，再由加权有序相关量过渡到无序素数对计数，进而在二进区间上控制端点处漏计的素数对，最后对参数取极限并作二进求和。
+
+\paragraph{步骤一：换权与残差二次型恒等式。}
+固定 $0<\eta<1/4$，选取紧支光滑实值函数 $f\in C_c^\infty(0,1)$ 满足 $0\le f\le1$、关于 $1/2$ 对称（即 $f(1-u)=f(u)$），且在 $[\eta,1-\eta]$ 上恒等于 $1$。由此存在 $\delta\in(0,\eta)$ 使 $\operatorname{supp}(f)\subset[\delta,1-\delta]$。令 $\Phi_f(u)=u^{1/2}f(u)$，并记 $c_f=\int_0^1 f(u)^2\,\dd u$。
+
+首先验证 Li--Liu~\cite[第~7.1 节]{LiLiu2026} 的三个 Mellin 积分恒等式对 $f$ 依然有效。因 $f(a/N)f(b/N)$ 仅在 $0<a,b<N$ 上非零，模 $N$ 奇特征正交性仍只筛选出对角项 $a=b$ 与哥德巴赫项 $a+b=N$，故 $G_f(N)=D_f(N)-P_f(N)$ 照常成立。将 Mellin 变换 $\widetilde\Phi_f(\sigma+it)=\int_{-\infty}^\infty e^{\sigma y}\Phi_f(e^y)e^{ity}\,\dd y$ 视作紧支集光滑函数的 Fourier 变换，作六次分部积分即得在任意紧实区间 $I$ 上一致有衰减 $\widetilde\Phi_f(\sigma+it)\ll_{f,I}(1+|t|)^{-6}$（对应~\cite[(7.1)]{LiLiu2026}）。由此，在 $\mathrm{GRH}(N)$ 下将特征积分围道左移至 $0<\sigma\le1/9$（\cite[引理~7.1]{LiLiu2026}）以及对角积分的逐项反演（\cite[(7.5)]{LiLiu2026}）对 $f$ 原样成立。
+
+其次核对连续模型积分的极点相消与整数点采样条件。按~\cite[(7.4)]{LiLiu2026} 定义卷积
+\[
+ C_f(y)=\int_0^\infty f(u)f(u+y)\,\dd u,\qquad
+ J_f(y)=\int_0^y f(u)f(y-u)\,\dd u,\qquad
+ H_f(y)=2C_f(y)-J_f(y).
+\]
+由支集条件 $\operatorname{supp}(f)\subset[\delta,1-\delta]$ 可直接推出：
+\begin{itemize}
+\item 对任意整数 $k\ge1$，若 $u\in\operatorname{supp}(f)$ 则 $u+k>1$，故 $f(u)f(u+k)\equiv0$，得 $C_f(k)=0$；
+\item 对任意整数 $k\ge2$，若 $u\in\operatorname{supp}(f)$ 则 $k-u>1$，故 $f(u)f(k-u)\equiv0$，得 $J_f(k)=0$；
+\item 当 $k=1$ 时，由对称性 $f(1-u)=f(u)$ 得 $J_f(1)=\int_0^1 f(u)^2\,\dd u=c_f$，因而 $H_f(1)=-c_f$ 且对所有整数 $k\ge2$ 有 $H_f(k)=0$，恰好满足~\cite[(7.11)]{LiLiu2026}。
+\end{itemize}
+再记 $a_f=\int_0^1 f(u)\,\dd u$。对非负函数应用 Tonelli 定理，分别作变量替换 $v=u+y$（将 $(u,y)\in(0,\infty)^2$ 映为区域 $0<u<v$，按对称性恰占第一象限乘积积分的一半）与 $v=y-u$（将 $0<u<y$ 映为整个第一象限 $u,v>0$），直接算得
+\[
+ \int_0^\infty C_f(y)\,\dd y=\iint_{0<u<v}f(u)f(v)\,\dd u\,\dd v=\frac{a_f^2}{2},\qquad
+ \int_0^\infty J_f(y)\,\dd y=\iint_{u,v>0}f(u)f(v)\,\dd u\,\dd v=a_f^2.
+\]
+于是 $\widetilde H_f(1)=\int_0^\infty (2C_f(y)-J_f(y))\,\dd y=0$，恰好满足~\cite[(7.10)]{LiLiu2026} 的极点相消条件。又因为 $H_f$ 在 $[0,\infty)$ 上光滑且具有紧支集，在对数变量 $y=e^x$ 下 $e^{\sigma x}H_f(e^x)$ 当 $x\to-\infty$ 时指数衰减且在 $x$ 充分大时恒为零，经六次分部积分同样可得 $\widetilde H_f(\sigma+it)\ll_{f,I}(1+|t|)^{-6}$（对应~\cite[(7.9)]{LiLiu2026}）。因此密度级数 $S_N(w)=\sum_{k\ge1}\Sg(kN)k^{-w}$ 与 $\widetilde H_f(w)$ 的乘积在 $w=1$ 处具有可去奇点；将围道移至 $\operatorname{Re}w=3/2$ 逐项反演（\cite[(7.12)]{LiLiu2026}）得模型积分 $I_N(\Phi_f)=\sum_{k\ge1}\Sg(kN)H_f(k)=-c_f\Sg(N)$。合并特征、对角与模型三项即得残差恒等式 $c_f\Sg(N)-G_f(N)=r_{N,f}^{\mathrm{res}}$（\cite[(7.14)]{LiLiu2026}）。
+
+最后估计 Hardy 空间检验向量的范数。按~\cite[第~7.2 节]{LiLiu2026} 在 $H_N$ 上定义线性泛函
+\[
+ \ell_{N,f}(h)=\frac{1}{2\pi i}\int_{(\sigma)} N^s\widetilde\Phi_f(s)(1+s)h(s)\,\dd s\qquad(\alpha_N<\sigma<\beta),
+\]
+并定义伴随权 $V_f(u)=\Phi_f(u)-u\Phi_f'(u)$。因为 $\operatorname{supp}(V_f)\subset[\delta,1-\delta]$ 紧包含于 $(0,1)$，\cite[命题~7.4，式~(7.15)]{LiLiu2026} 的 Fourier--Laplace 等距计算直接给出 $\ell_{N,f}$ 的 Riesz 表示向量 $v_{N,f}\in H_N$ 满足一致范数界
+\[
+ \|v_{N,f}\|_{H_N}^2
+ =\frac{1}{2\pi}\int_0^\infty \frac{(Nu)^{2\alpha_N}|V_f(u)|^2}{1+(Nu)^{-2\Delta_N}}\,\frac{\dd u}{u}
+ \le \frac{e^2}{2\pi}\int_\delta^{1-\delta}|V_f(u)|^2\,\frac{\dd u}{u}
+ =O_f(1),
+\]
+这里用到了 $0<u<1$ 上 $(Nu)^{2\alpha_N}=e^2 u^{2/\log N}\le e^2$ 且分母至少为 $1$。由于算子 $T_N$ 与权函数无关，\cite[定理~7.1，式~(7.17)--(7.18)]{LiLiu2026} 对 $f$ 照常成立，结合 Cauchy--Schwarz 不等式与前提 $\|T_N\|=o(\Sg(N))$ 即得
+\begin{equation}
+ |G_f(N)-c_f\Sg(N)|=|\langle T_N v_{N,f},v_{N,f}\rangle|
+ \le \|v_{N,f}\|_{H_N}^2\|T_N\|\ll_f \|T_N\|=o_f(\Sg(N)).
+ \label{eq:Gf_asymp}
+\end{equation}
+以上论证正是~\cite[附录~B.4，命题~B.4]{LiLiu2026} 在 $N=30030$ 处换权方法向一般充分大偶数 $N$ 的严格推广。
+
+\paragraph{步骤二：由 $G_f(N)$ 过渡到无序加权分拆数 $r_f(N)$。}
+定义无序加权素数对计数
+\[
+ r_f(N)=\sum_{\substack{p\le q\\p+q=N}}f(p/N)^2,
+\]
+其中由 $f$ 的对称性，对任意满足 $p+q=N$ 的素数对恒有 $f(p/N)f(q/N)=f(p/N)^2$。逐项分析 $N G_f(N)=\sum_{a+b=N,\,(ab,N)=1}\Lambda(a)\Lambda(b)f(a/N)f(b/N)$：
+\begin{enumerate}
+\item \emph{高次素数幂项：}小于 $N$ 的高次素数幂（$p^k,\,k\ge2$）至多有 $O(\sqrt{N}\log N)$ 个，一旦 $a$（或 $b$）取定高次素数幂则另一加数唯一确定，而每项权重 $\Lambda(a)\Lambda(b)f(a/N)f(b/N)\le\log^2N$，故所有含高次素数幂的项在 $N G_f(N)$ 中的总贡献为 $O(\sqrt{N}\log^3N)$。
+\item \emph{互素条件与对角项：}若素数对 $(p,q)$ 满足 $p+q=N$ 但不满足 $(pq,N)=1$，则必有 $p\mid N$ 进而 $p\mid q$，从而 $p=q=N/2$。这一唯一可能的对角素数对，以及将有序素数对除以 $2$ 转为无序计数所引起的修正，在 $N G_f(N)$ 中的总偏差为 $O(\log^2N)$。
+\item \emph{对数权替换：}对 $\operatorname{supp}(f)\subset[\delta,1-\delta]$ 上任意满足 $p+q=N$ 的素数对，均有 $\delta N\le p,q\le (1-\delta)N$，故 $\log p=\log N+O_f(1)$、$\log q=\log N+O_f(1)$，从而 $\log p\,\log q=(1+O_f(1/\log N))\log^2N$。
+\end{enumerate}
+合并以上三项得
+\[
+ N G_f(N)=2\log^2N\bigl(1+O_f(1/\log N)\bigr)\,r_f(N)+O(\sqrt{N}\log^3N).
+\]
+两端同除以 $N\Sg(N)=2(\log^2N)F(N)$，结合~\eqref{eq:Gf_asymp} 与下界 $\Sg(N)\ge 2C_2>0$，即得
+\begin{equation}
+ \frac{r_f(N)}{F(N)}=\frac{G_f(N)}{\Sg(N)}\bigl(1+O_f(1/\log N)\bigr)+O_f\!\left(\frac{\log^3N}{\sqrt{N}}\right)
+ =c_f+o_f(1)\qquad(N\to\infty).
+ \label{eq:rf_asymp}
+\end{equation}
+
+\paragraph{步骤三：二进区间上控制端点漏计。}
+由 $0\le f\le1$ 知 $r_f(N)\le r(N)$，且在差值 $r(N)-r_f(N)$ 中产生非零贡献的无序素数对 $p\le q$ 必满足 $p<\eta N$（因 $f\equiv1$ 于 $[\eta,1-\eta]$）。在任意二进区间 $X/2<N\le X$ 上，每一对这样的素数均满足 $p<\eta X$、$q\le X$ 且唯一对应于和数 $N=p+q$，因此累计漏计总量满足
+\[
+ \sum_{\substack{X/2<N\le X\\2\mid N}}\bigl(r(N)-r_f(N)\bigr)\le \pi(\eta X)\pi(X).
+\]
+对固定的 $\eta\in(0,1/4)$，由素数定理~\cite{IwaniecKowalski2004}，存在阈值 $X_0(\eta)$ 及绝对常数 $C_1>0$，使得对所有 $X\ge X_0(\eta)$ 有 $\pi(\eta X)\pi(X)\le C_1\eta X^2/\log^2X$。另一方面，在 $(X/2,X]$ 上恒有 $F(N)\ge c_0 X/\log^2X$（$c_0>0$ 为绝对常数）。于是对任意 $\varepsilon>0$ 与 $X\ge X_0(\eta)$，由 Markov 不等式，满足 $(r(N)-r_f(N))/F(N)>\varepsilon/2$ 的偶数 $N\in(X/2,X]$ 个数至多为
+\begin{equation}
+ \#\Bigl\{N\in(X/2,X]\cap2\ZZ:\frac{r(N)-r_f(N)}{F(N)}>\frac{\varepsilon}{2}\Bigr\}
+ \le \frac{2C_1}{c_0}\frac{\eta X}{\varepsilon}.
+ \label{eq:dyadic_tail}
+\end{equation}
+
+\paragraph{步骤四：取极限与二进求和导出假设~(H)。}
+任给 $\varepsilon>0$，选取参数 $\eta\in(0,\min\{\frac{1}{4},\frac{\varepsilon}{8}\})$ 并固定相应的光滑权 $f$。因 $f\equiv1$ 于 $[\eta,1-\eta]$ 且 $0\le f\le1$，有 $1-2\eta\le c_f\le1$，从而 $1-c_f\le 2\eta<\varepsilon/4$。由~\eqref{eq:rf_asymp}，存在 $N_1(f,\varepsilon)$ 使得对所有偶数 $N\ge N_1$ 均有 $|r_f(N)/F(N)-c_f|<\varepsilon/4$。故对一切充分大的偶数 $N\ge N_1$，由三角不等式得
+\[
+ \Bigl|\frac{r(N)}{F(N)}-1\Bigr|
+ \le \frac{r(N)-r_f(N)}{F(N)}+\Bigl|\frac{r_f(N)}{F(N)}-c_f\Bigr|+(1-c_f)
+ < \frac{r(N)-r_f(N)}{F(N)}+\frac{\varepsilon}{2}.
+\]
+因此，当 $X\ge \max\{X_0(\eta),2N_1(f,\varepsilon)\}$ 时，区间 $(X/2,X]$ 内满足 $|r(N)/F(N)-1|>\varepsilon$ 的偶数必满足 $(r(N)-r_f(N))/F(N)>\varepsilon/2$。由~\eqref{eq:dyadic_tail}，该二进区间上例外偶数比例当 $X\to\infty$ 时的上极限至多为 $\frac{4C_1}{c_0}\frac{\eta}{\varepsilon}$。由于左端与 $\eta$ 无关，令 $\eta\downarrow0$ 即知对每个固定 $\varepsilon>0$，二进区间 $(X/2,X]$ 上的例外偶数比例在 $X\to\infty$ 时趋于零。最后将 $[2,X]$ 划分为二进区间 $(X/2^{m+1},X/2^m]$ 并对各段例外计数按几何级数求和，即证得全体正偶数中相对误差超过 $\varepsilon$ 的集合具有零自然密度。
+\end{proof}
+
+\begin{remark}
+上述步骤二至步骤四的论证仅要求加权渐近式~\eqref{eq:Gf_asymp} 在全体正偶数的零密度例外集之外成立，因而同样适用于 Li--Liu 最新报告~\cite{LiLiu2026} 中关于\emph{平移带形区域}的改进结果：保持同一残差核 $E_N$ 与阈值 $\delta_N$ 不变，对充分大的偶数 $N$ 将 Hardy 带形边界移至
+\[
+ \alpha_N=\frac{1}{4}-2c(N),\qquad
+ \beta_N=\frac{1}{4}-c(N),\qquad
+ c(N)=\frac{7\log\log N}{16\log N},
+\]
+则在\emph{仅假设 Dirichlet $\mathrm{GRH}$}（无需额外假定逐点谱假设~S 或~R）的条件下，即有几乎所有版本的假设~R：$\#\{N\le X:2\mid N,\,\|T_{N;\alpha_N,\beta_N}\|>\delta_N\}=o(X)$。对该平移带形区域，任取内围道 $\sigma\in(\alpha_N,\beta_N)\subset(0,1/4)$ 仍严格落于 Beta--Mellin 反演的绝对收敛域 $0<\sigma<1/2$ 与 $E_N$ 的正则域内，故步骤一的残差二次型恒等式照常成立；同时由 Fourier--Laplace 范数恒等式~\cite[(7.15)]{LiLiu2026} 及 $2\alpha_N=\frac{1}{2}-\frac{7\log\log N}{4\log N}$，检验向量满足
+\[
+ \|v_{N,f}\|_{H^2(S_{N;\alpha_N,\beta_N})}^2
+ \le \frac{N^{2\alpha_N}}{2\pi}\int_\delta^{1-\delta}|V_f(u)|^2\,\frac{\dd u}{u}
+ \ll_f N^{1/2}(\log N)^{-7/4}.
+\]
+与 $\|T_{N;\alpha_N,\beta_N}\|\le\delta_N=\Sg(N)^{1/2}N^{-1/2}(\log N)^{3/2}$ 相乘后，$N^{\pm1/2}$ 精确抵消，从而在全密度偶数集上给出 $|G_f(N)-c_f\Sg(N)|\ll_f \Sg(N)^{1/2}(\log N)^{-1/4}=o_f(\Sg(N))$，再经步骤二至步骤四即可仅在 $\mathrm{GRH}$ 下导出假设~(H)。此外，假设~(H) 亦可在 $L$-函数比值猜想下由 Gou--Wang--Xu~\cite{GouWangXu2026} 的逐点渐近公式推出，或在经典圆法中由 $L^2$ 劣弧估计直接确立（参见~\cite{PanPan1981}）；在定理~\ref{th:main} 中将~(H) 显式列为前提使后续概率与算术论证保持独立，而命题~\ref{prop:H} 与本注则说明 Li--Liu 的 Hardy 空间谱框架本身即可直接导出~(H)。
+\end{remark}
+
+\section{例外密度的精确概率表示}\label{sec:law}
+本节建立 $d_{n,i}$ 的精确随机级数公式，并证明定理~\ref{th:main} 中各密度的存在性与严格正性。以下各式中，$p,q$ 均在素数集合中取值。定义
+\[
+ w_q=\log\frac{q-1}{q-2},\qquad
+ D_i=\sum_{\substack{2<p\le x\\p\nmid i}}w_p,\qquad
+ \mathcal Q_i=\{q>x:q\nmid i\}.
+\]
+因为 $P$ 无平方因子，且允许偏移 $i$ 是满足 $0<i<P$ 的偶数，所以至少存在一个奇素数 $p\le x$ 不整除 $i$；由 $w_p$ 严格递减立得 $D_i\ge w_x>0$。对所有 $q\in\mathcal Q_i$ 构造相互独立的随机变量 $\xi_q$，使其分别以概率 $1/q,\,1/q,\,1-2/q$ 取值 $1,\,-1,\,0$。
+
+\begin{proposition}\label{prop:law}
+在假设~\textup{(H)} 下，对任意 $n\ge2$ 与允许偏移 $i$，密度 $d_{n,i}$ 与 $s_n$ 均存在，相等情形 $\{k\ge1:r(Pk+i)=r(Pk)\}$ 具有零自然密度，且有精确概率表示
+\begin{equation}
+ d_{n,i}=\PP\!\left(\sum_{q\in\mathcal Q_i}w_q\xi_q>D_i\right).
+ \label{eq:law}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+首先比较奇异级数的对数之差 $\log\Sg(Pk+i)-\log\Sg(Pk)$。对满足 $2<p\le x$ 的小素数，恒有 $p\mid Pk$，而 $p\mid(Pk+i)$ 当且仅当 $p\mid i$，因此所有小素数的净贡献恰好为 $-D_i$。对大素数 $q>x$，因 $q\nmid P$，若 $q\mid i$，则 $q$ 同时整除或同时不整除 $Pk$ 与 $Pk+i$，其贡献相互抵消；而对每个 $q\in\mathcal Q_i$，模 $q$ 下存在两个互异的剩余类 $k\equiv -iP^{-1}\pmod q$ 与 $k\equiv 0\pmod q$，分别贡献 $+w_q$ 与 $-w_q$，其余剩余类贡献为 $0$。
+
+由中国剩余定理（CRT），任意有限组 $q\in\mathcal Q_i$ 对应剩余类在正整数 $k$ 中的联合自然密度恰好等于独立随机变量 $\{\xi_q\}$ 的联合分布。记 $B_y=\sum_{q>y}w_q/q$；因 $w_q\le 1/(q-2)$，当 $y\to\infty$ 时有 $B_y\to0$。将上述对数差中所有 $q>y$ 的大素数项记为截断尾项；对 $1\le k\le K$，凡整除 $Pk+i$ 或 $Pk$ 的素数 $q$ 必满足 $q\le PK+i$，故该确定性尾项绝对值在 $1\le k\le K$ 上的平均值不超过
+\[
+ \frac{1}{K}\sum_{\substack{q\in\mathcal Q_i\\y<q\le PK+i}}w_q
+ \cdot\#\{k\le K:q\mid(Pk+i)\ \text{或}\ q\mid k\}
+ \le 2B_y+\frac{2}{K}\sum_{q\le PK+i}w_q=2B_y+o_P(1).
+\]
+概率模型中的尾项绝对值期望亦不超过 $2B_y$，从而随机级数 $\sum_{q\in\mathcal Q_i}w_q\xi_q$ 几乎处处绝对收敛。借助 Markov 不等式分别截去两边尾项，先令 $K\to\infty$ 再令 $y\to\infty$，即得确定性对数比 $\log(\Sg(Pk+i)/\Sg(Pk))$ 的经验分布弱收敛于 $\sum_{q\in\mathcal Q_i}w_q\xi_q - D_i$ 的分布。
+
+接下来证明该极限分布不含原子（即其分布函数处处连续）。将每个 $\xi_q$ 写作 $\xi_q=\eta_q\epsilon_q$，其中所有变量相互独立，$\eta_q\in\{0,1\}$ 以概率 $2/q$ 取 $1$，$\epsilon_q\in\{-1,1\}$ 以等概率 $1/2$ 取 $\pm1$。由素数倒数和发散~\cite{IwaniecKowalski2004} 知 $\sum_{q\in\mathcal Q_i}2/q=\infty$，再由独立事件情形的 Borel--Cantelli 引理~\cite{Billingsley1999} 可知，几乎必然有无穷多个素数 $q$ 满足 $\eta_q=1$。任取正整数 $m$，给定序列 $\{\eta_q\}$（在其取 $1$ 的项有无穷多个的事件上）以及前 $m$ 个满足 $\eta_q=1$ 的素数之外所有项的符号 $\epsilon_q$。因每个权重 $w_q>0$，若改变这 $m$ 项中取正号的下标子集而保持总和不变，则任意两个这样的子集之间不可能存在包含关系，因而构成布尔格上的反链。由 Sperner 定理~\cite{Sperner1928}，此类子集至多有 $\binom{m}{\lfloor m/2\rfloor}$ 个，故随机级数取到任意给定常数的条件概率至多为 $2^{-m}\binom{m}{\lfloor m/2\rfloor}\to0$（$m\to\infty$）。因此极限分布无原子，特别地，临界点 $D_i$ 处的概率质量为零。
+
+最后将结论由奇异级数 $\Sg$ 过渡到分拆数 $r$。固定 $P$ 后，等差数列 $\{Pk+i\}_{k\ge1}$ 在全体偶数中具有正密度，故假设~(H) 中的例外偶数集在该数列上仍具有零密度。又当 $k\to\infty$ 时，光滑主因子之比 $\bigl((Pk+i)/\log^2(Pk+i)\bigr)\big/\bigl(Pk/\log^2(Pk)\bigr)\to1$，结合假设~(H) 可知，对任意给定的 $\delta>0$，除零密度集外的所有充分大的 $k$ 均满足
+\[
+ \Bigl|\log\frac{r(Pk+i)}{r(Pk)}-\log\frac{\Sg(Pk+i)}{\Sg(Pk)}\Bigr|<\delta.
+\]
+于是只要 $\log(\Sg(Pk+i)/\Sg(Pk))$ 落在 $[-\delta,\delta]$ 之外，两对数比便同号。结合极限分布在临界点处的连续性，令 $\delta\downarrow0$ 便得公式~\eqref{eq:law}，同时也说明相等情形 $\{k\ge1:r(Pk+i)=r(Pk)\}$ 具有零密度，故将 $\ge$ 换为 $>$ 所得密度不变。至于整块严格最大值频率 $s_n$，因一个区块内仅有有限个允许偏移 $i$，可在同一组有限素数上利用中国剩余定理联合截断，而联合极限区域的边界包含于各坐标临界超平面之并，其联合概率为零，从而 $s_n$ 亦存在。
+\end{proof}
+
+\begin{corollary}\label{cor:pos}
+记有限截断和为 $W_y=\sum_{q\in\mathcal Q_i,\,q\le y}w_q\xi_q$。在假设~\textup{(H)} 下，对任意 $h>0$ 有可逐步收紧的数值界
+\[
+ \PP(W_y>D_i+h)-\frac{2B_y}{h}\le d_{n,i}\le \PP(W_y>D_i-h)+\frac{2B_y}{h},
+\]
+且当 $h\downarrow0$、$B_y/h\to0$ 时上下界收敛于 $d_{n,i}$。此外，对每个允许偏移 $i$ 均有 $d_{n,i}>0$。
+\end{corollary}
+
+\begin{proof}
+双边不等式直接来自对~\eqref{eq:law} 中尾项 $\sum_{q>y}w_q\xi_q$ 应用 Markov 不等式，而两界趋同由极限分布的无原子性保证。为证严格正性，因 $\sum_{q\in\mathcal Q_i}w_q=\infty$，总可选取 $\mathcal Q_i$ 的有限子集使其权重之和严格大于 $D_i$；该有限组素数全取 $\xi_q=1$ 的概率为正，而其余尾项与它们相互独立且分布对称，因而以至少 $1/2$ 的概率非负，故 $d_{n,i}>0$。
+\end{proof}
+
+\section{固定偏移的最优统一数量级}\label{sec:fixed}
+本节证明定理~\ref{th:main} 的第一项。
+
+\begin{proof}[定理~\ref{th:main}(1) 的证明]
+对每个素数 $q>x$，记归一化权重 $u_q=w_q/w_x$，并令 $\{I_q\}_{q>x}$ 为相互独立、均值为 $1/q$ 的 Bernoulli 随机变量。在公式~\eqref{eq:law} 中舍去所有负项，利用 $D_i\ge w_x$，再补齐被 $i$ 排除的素数 $q>x$，即得与偏移 $i$ 无关的统一上界
+\[
+ d_{n,i}\le\PP(Z\ge1),\qquad Z=\sum_{q>x}u_q I_q,\qquad 0<u_q<1,\qquad \EE Z\ll \frac{1}{\log x}.
+\]
+其中期望估计来自 $u_q\ll x/q$ 以及 $\sum_{q>z}q^{-2}\ll (z\log z)^{-1}$（后者将 $(z,\infty)$ 拆为二进区间并应用 Chebyshev 上界 $\pi(t)\ll t/\log t$ 求和即得）。下面按是否存在权重超过 $1/2$ 的非零项，分两种情形估计 $\PP(Z\ge1)$。
+
+\paragraph{情形一：所有非零项均不超过 $1/2$。}
+若 $Z\ge1$ 且每个满足 $I_q=1$ 的项均有 $u_q\le 1/2$，则 $\sum_{q>x}u_q^2 I_q\le Z/2$，从而
+\[
+ 2\sum_{x<q<r}u_qu_r I_q I_r = Z^2-\sum_{q>x}u_q^2 I_q \ge Z^2-\frac{Z}{2}\ge\frac{1}{2}.
+\]
+左端的期望不超过 $(\EE Z)^2\ll(\log x)^{-2}$，由 Markov 不等式立知此情形的发生概率为 $O((\log x)^{-2})$。
+
+\paragraph{情形二：存在权重超过 $1/2$ 的非零项。}
+若某个素数 $q>x$ 满足 $u_q>1/2$，由 $w_q<1/(q-2)$ 及 $w_x>1/(x-1)$ 可推得 $q<3x$。在给定 $I_q=1$ 的条件下，要使 $Z\ge1$，其余各项之和仍须至少达到 $h=1-u_q>0$。我们断言，对任意 $0<h<1$，均有
+\begin{equation}
+ \PP\!\left(\sum_{r>x,\,r\neq q}u_r I_r\ge h\right)
+ \ll \frac{1+\log(1/h)}{\log x}. \label{eq:small}
+\end{equation}
+事实上，将上述求和分为 $r\le 3x/h$ 与 $r>3x/h$ 两段：前一段中至少有一个素数取 $I_r=1$ 的概率不超过该区间上的素数倒数和 $\sum_{x<r\le 3x/h}1/r$，将区间拆为 $O(1+\log(1/h))$ 个二进区间即可得到上界 $O((1+\log(1/h))/\log x)$；后一段的总期望满足 $\sum_{r>3x/h}u_r/r\ll x\sum_{r>3x/h}r^{-2}\ll h/\log x$，再由 Markov 不等式即知后一段不小于 $h$ 的概率为 $O(1/\log x)$。两段合并便证得~\eqref{eq:small}。
+
+另一方面，由 $-\frac{\dd}{\dd t}\log\frac{t-1}{t-2}=\frac{1}{(t-1)(t-2)}$ 及微分中值定理，对所有 $x<q<3x$ 均有 $1-u_q\gg (q-x)/x$。为对 $x<q<3x$ 将~\eqref{eq:small} 乘以 $\PP(I_q=1)=1/q$ 后求和，需证
+\begin{equation}
+ \sum_{x<q<3x}\frac{1}{q}\Bigl(1+\max\bigl\{0,\log\bigl(x/(q-x)\bigr)\bigr\}\Bigr)
+ \ll \frac{1}{\log x}. \label{eq:near}
+\end{equation}
+为此，对任意 $1\le H\le x$，区间 $(x,x+H]$ 内的每个素数 $q$ 均整除二项式系数 $\binom{x+\lfloor H\rfloor}{\lfloor H\rfloor}$；应用 $\binom{a}{b}\le (ea/b)^b$ 并取对数，立得
+\[
+ \#\{x<q\le x+H\}\ll \frac{H\bigl(1+\log(x/H)\bigr)}{\log x}.
+\]
+对每个二进子区间 $2^{-j-1}x<q-x\le 2^{-j}x$（$j\ge0$）使用该计数界，可知此段对~\eqref{eq:near} 的贡献为 $O(2^{-j}(j+1)^2/\log x)$；至于区间 $[2x,3x)$，直接由素数计数上界 $\pi(3x)\ll x/\log x$ 即得贡献 $O(1/\log x)$。对 $j\ge0$ 求和便证得~\eqref{eq:near}。于是，结合并集界、\eqref{eq:small} 与~\eqref{eq:near}，第二种情形的概率同样为 $O((\log x)^{-2})$。合并两种情形，即得绝对常数意义下的统一上界 $d_{n,i}\ll(\log x)^{-2}$。
+
+\paragraph{匹配下界与达到该数量级的偏移族。}
+当 $i=jP/x$（$1\le j<x$）时，所有小于 $x$ 的奇素数均整除 $i$，且任何大于 $x$ 的素数均不整除 $i$，因此 $D_i=w_x$ 且 $\mathcal Q_i=\{q>x\}$，这族偏移对应的密度 $d_{n,i}$ 彼此完全相同。考虑区间 $\mathcal J=(x,3x/2]$，由素数定理知 $H=\sum_{q\in\mathcal J}1/q\asymp 1/\log x$。在 $\mathcal J$ 内恰好有两个素数取正值（$\xi_q=1$）的概率为
+\[
+ \prod_{q\in\mathcal J}\Bigl(1-\frac{1}{q}\Bigr)\cdot
+ \sum_{\substack{q<r\\q,r\in\mathcal J}}\frac{1}{(q-1)(r-1)}\asymp H^2,
+\]
+其中用到了 $\prod_{q\in\mathcal J}(1-1/q)=1-O(H)$ 与 $\sum_{q\in\mathcal J}q^{-2}=o(H^2)$。在给定 $\mathcal J$ 中恰好哪两个素数取 $\xi_q=1$ 的条件下，$\mathcal J$ 中其余每个素数 $q$ 取负值 $\xi_q=-1$ 的条件概率为 $1/(q-1)$，而区间 $\mathcal J$ 之外的素数 $q$ 仍以概率 $1/q$ 取负值，故全部负项绝对值之和的条件期望为 $O(B_x)=O(1/(x\log x))$。由 Markov 不等式，该负项总和不超过 $1/(8x)$ 的条件概率为 $1-O(1/\log x)$。同时，前述两个正项在 $\mathcal J$ 中的贡献之和至少为 $4/(3x)$，而 $w_x\le 1/(x-2)$；当 $x$ 充分大时有 $4/(3x)-1/(8x)>w_x$，从而 $d_{n,i}\gg H^2\asymp(\log x)^{-2}$。再结合推论~\ref{cor:pos} 已证的 $d_{n,i}>0$，该下界对所有 $n\ge2$ 均成立。
+\end{proof}
+
+\section{整块首项保持最大值的概率}\label{sec:block}
+本节证明定理~\ref{th:main} 的第二项。
+
+\begin{proof}[定理~\ref{th:main}(2) 的证明]
+固定正整数 $A$，令 $t=2A+3$。考察偏移族 $i=jP/x$（$1\le j<x$），注意到 $Pk+jP/x=(P/x)(xk+j)$：若区间 $\mathcal J=(x,3x/2]$ 中存在 $t$ 个互异素数 $q$ 同时整除 $xk+j$（即对这些 $q$ 均有 $j\equiv -xk\pmod q$），则相比首项 $Pk$，偏移项 $Pk+jP/x$ 在小素数部分仅损失权重 $w_x$，同时至少获得 $2t/(3x)$ 的对数增益。
+
+下面用二阶矩方法证明上述偏移项对几乎所有 $k$ 均存在。记 $m$ 为 $\mathcal J$ 内的素数个数，则 $m\asymp x/\log x$。对 $\mathcal J$ 中素数的每个 $t$ 元子集 $U$ 与每个 $1\le j<x$，定义示性函数 $I_{U,j}$ 表示“对所有 $q\in U$ 均有 $-xk\equiv j\pmod q$”，并设 $V=\sum_{|U|=t}\sum_{j=1}^{x-1}I_{U,j}$。在由中国剩余定理诱导的有限均匀概率模型（模 $\prod_{q\in\mathcal J}q$）下，有
+\[
+ \EE V=(x-1)\sum_{|U|=t}\prod_{q\in U}\frac{1}{q}
+      \asymp_t \frac{x}{(\log x)^t}.
+\]
+考察任意两项 $I_{U_1,j_1}$ 与 $I_{U_2,j_2}$ 的协方差：若 $U_1\cap U_2=\emptyset$，则两项独立，协方差为零；若 $|U_1\cap U_2|=h\ge1$ 且 $j_1\neq j_2$，因 $1\le j_1,j_2<x<q$ 对任意 $q\in U_1\cap U_2$ 成立，两个同余条件模 $q$ 互不相容，故 $I_{U_1,j_1}I_{U_2,j_2}=0$，协方差非正；若 $|U_1\cap U_2|=h\ge1$ 且 $j_1=j_2$，则两项同时为 $1$ 的概率至多为 $x^{-(2t-h)}$，且此类有序三元组 $(U_1,U_2,j_1)$ 的个数为 $O_t(xm^{2t-h})$。由此结合 Chebyshev 不等式可得
+\[
+ \operatorname{Var}V\ll_t x\sum_{h=1}^t\Bigl(\frac{m}{x}\Bigr)^{2t-h}
+        \ll_t \frac{x}{(\log x)^t},\qquad
+ \PP(V=0)\le\frac{\operatorname{Var}V}{(\EE V)^2}\ll_t \frac{(\log x)^t}{x}.
+\]
+
+另一方面，记首项 $Pk$ 来自大素数 $q>x$ 的归一化增益为 $T(k)=\sum_{q>x}u_q\one_{q\mid k}$。在自然密度意义下，整除示性变量 $\{\one_{q\mid k}\}_{q>x}$ 的任意有限维联合分布均相互独立，且 $\sum_{q>x}u_q/q\ll 1/\log x$。在相应的无限独立模型中，以独立的 $\mathrm{Bernoulli}(1/q)$ 变量 $I_q$ 代替 $\one_{q\mid k}$，记 $T=\sum_{q>x}u_q I_q$，并对所有互异素数 $A$ 元组 $(q_1,\ldots,q_A)$（$q_r>x$）作有序求和 $\sum\prod_{r=1}^A u_{q_r} I_{q_r}$。因每个权重满足 $0<u_q<1$，每选定一个素数后余下权重之和至多减少 $1$；故当 $T\ge A$ 时，该有序和至少为 $T(T-1)\cdots(T-A+1)\ge A!$。又其期望不超过 $(\EE T)^A$，由 Markov 不等式立得 $\PP(T\ge A)\ll_A(\log x)^{-A}$。该界同样适用于确定性集合的上自然密度：有限截断的联合分布由中国剩余定理给出，第~\ref{sec:law} 节的均值尾界保证了确定性分布向无限独立模型的弱收敛，从而由弱收敛对闭集 $[A,\infty)$ 的性质（Portmanteau 定理~\cite{Billingsley1999}）即得 $\overline{\dd}\{k\ge1:T(k)\ge A\}\ll_A(\log x)^{-A}$。
+
+当 $V>0$ 且 $T(k)<A$ 同时成立时，存在某个 $1\le j<x$ 使得偏移项 $Pk+jP/x$ 与首项 $Pk$ 的奇异级数对数之差至少为 $2t/(3x)-(A+1)w_x$。由于 $t=2A+3$ 且 $w_x\sim 1/x$，当 $x$ 充分大时这一差值严格为正，且对固定 $x$ 构成与 $k$ 无关的正下界。于是，根据假设~(H)（结合光滑主因子之比趋于 $1$），除零密度集外均有严格逆序 $r(Pk+jP/x)>r(Pk)$。因此首项成为整块严格最大值的自然密度满足
+\[
+ s_n\le \PP(V=0)+\overline{\dd}\{k\ge1:T(k)\ge A\}
+ \ll_A (\log x)^{-A}+\frac{(\log x)^{2A+3}}{x}.
+\]
+当 $x\to\infty$ 时，第二项为第一项的高阶无穷小，将其并入第一项即得 $s_n\ll_A(\log x)^{-A}$。
+\end{proof}
+
+\section{模六情形的显式界与有理数核验}\label{sec:mod6}
+本节证明定理~\ref{th:main} 的第三项，并给出可完全由精确有理算术复验的双边区间。
+
+\begin{proof}[定理~\ref{th:main}(3) 的证明]
+当 $P=6$（即 $n=2,\,x=3$）时，两个允许偏移 $i=2$ 与 $i=4$ 均满足 $D_i=\log 2$ 且 $\mathcal Q_i=\{q\ge5\}$，故由~\eqref{eq:law} 立得 $d_{2,2}=d_{2,4}$。作为直观基准，若素数 $5,7,11,13,17$ 对应的 $\xi_q$ 全取 $+1$，则其因子乘积为 $\frac{4}{3}\cdot\frac{6}{5}\cdot\frac{10}{9}\cdot\frac{12}{11}\cdot\frac{16}{15}=\frac{1024}{495}>2$；而其余素数贡献之和与前五项独立且对称，以至少 $1/2$ 的概率非负，仅此单一事件便给出初等下界 $d_{2,2}\ge 1/170170$。
+
+为了同时收紧上下界，记 $a_q=(q-1)/(q-2)$，并将级数 $\sum_{q\ge5}w_q\xi_q$ 拆分为前九个素数（$5\le q\le31$）的部分和与剩余尾项 $U=\sum_{q>31}w_q\xi_q$。选取参数 $b=96$ 与截断阈值 $Y=401$，由独立性、对称性以及对有限乘积应用 Fatou 引理，有
+\[
+ \EE e^{bU}=\EE e^{-bU}
+ \le\prod_{q>31}\left(1+\frac{a_q^b+a_q^{-b}-2}{q}\right)<4.
+\]
+常数 $4$ 可完全借助精确有理数运算核验：将 $31<q\le Y$ 的有限乘积用有理数直接算出；对 $q>Y$ 的剩余乘积，利用 $\log(1+t)\le t$、$w_q\le 1/(q-2)$ 及 $2(\cosh t-1)\le t^2\cosh t$，其对数不超过
+\[
+ b^2\cosh\!\left(\frac{b}{Y-2}\right)\sum_{m>Y}(m-2)^{-3}
+ \le \frac{z^2/2}{1-z^2/2}=v,\qquad z=\frac{b}{Y-2},
+\]
+这里用到了积分比较 $\sum_{m>Y}(m-2)^{-3}\le \frac{1}{2(Y-2)^2}$ 以及 $\cosh z\le (1-z^2/2)^{-1}$（$|z|<1$）。将前述有限有理乘积乘以 $e^v\le 1/(1-v)$，即可用有理数严格核验该上界小于 $4$。
+
+对前九个素数的每种状态 $\sigma=(\xi_q)_{5\le q\le31}\in\{-1,0,1\}^9$，定义
+\[
+ R=\frac{1}{2}\prod_{5\le q\le31}a_q^{\xi_q},\qquad
+ e(R)=\min\bigl\{\tfrac{1}{2},\,4\min(R,R^{-1})^{96}\bigr\}.
+\]
+在给定状态 $\sigma$ 下，逆序条件 $\sum_{q\ge5}w_q\xi_q>\log 2$ 恰等价于 $U>-\log R$。结合 $U$ 的对称性、无原子性以及上述指数矩（矩母函数）界 $\EE e^{\pm 96U}<4$（配以 Markov 不等式），可知条件逆序概率满足：当 $R<1$ 时落于 $[0,\,e(R)]$；当 $R>1$ 时落于 $[1-e(R),\,1]$；而当 $R=1$ 时恰好等于 $1/2$。枚举全部 $3^9=19683$ 种状态，将各状态的条件概率区间按对应状态概率 $\prod_{\xi_q=0}(q-2)\big/\prod_{5\le q\le31}q$ 加权求和，并把每个 $e(R)$ 向上取整至 $10^{-10}$ 的整数倍以保证严格有理算术，最终得到精确的有理数区间：
+\[
+ \frac{9124621595570491}{334267483550000000000}
+ \le d_{2,2}=d_{2,4}\le
+ \frac{103733499596219}{1152646495000000000}.
+\]
+由此立得定理~\ref{th:main}(3) 中的简化界 $\frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}$。在配套开源仓库~\url{https://github.com/Euler2023/goldbach-comet} 中运行 \texttt{python verify\_mod6.py} 即可完全复现上述有理数核验。
+\end{proof}
+
+\begin{remark}
+由并集界进一步可得，对区块 $(6k,6k+2,6k+4)$ 而言，首项 $r(6k)$ 成为严格最大值的自然密度满足 $s_2\ge 1-d_{2,2}-d_{2,4}>99.982\%$。需要指出，这些数值刻画的是 $K\to\infty$ 时的极限频率界；若要估计指定范围 $k\le K$ 内的实际逆序次数，还需控制~(H) 在该范围的误差（第~\ref{sec:numerics} 节图~\ref{fig:mod6_conv} 对此给出了直观的实证刻画）。
+\end{remark}
+
+\section{数值实验与可视化}\label{sec:numerics}
+参照 Oliveira e Silva--Herzog--Pardi~\cite{Oliveira2014}（及在线实时统计页面~\cite{GoldbachNet}）将实测数据、首次出现记录与归一化理论预测并置呈现的实证范式，本节对前文各项定量结论进行系统数值检验。
+
+数值计算分为三部分：其一，基于模 $2281701377=17\cdot2^{27}+1$ 的无舍入误差快速数论变换（NTT），精确算出全部偶数 $N\le 3\times10^7$ 的无序哥德巴赫分拆数 $r(N)$（与 $N\le 10^4$ 逐一穷举完全一致，并复现 $r(100)=6$、$r(30030)=905$）；其二，通过素数筛精确计算全部偶数 $N\le 1.2\times10^8$ 的奇异级数对数值 $\log\Sg(N)$；其三，依据公式~\eqref{eq:law} 与中国剩余定理独立模型，采用精确的分块几何跳步抽样（素数截断至 $Q_{\max}=2\times10^7$，对恰好落在临界点处的截断平局按尾项对称性折半计数），高精度评估单偏移密度 $d_{n,P/x}$（扩展至 $x=p_{9593}=100003$）及偏移族上界 $s_n^{(1)}\ge s_n$（扩展至 $n=200,\,x=1223$）。全部源码、汇总数据、绘图脚本与浏览器交互计算器均开源保存在仓库~\url{https://github.com/Euler2023/goldbach-comet}（包含 \path{compute_numerics.cpp}、\path{plot_figures.py}、\path{data/} 及基于奇 Dirichlet 特征 CRT-FFT 实时执行 Li--Liu 精确公式的 \path{code_artifact.html}）。
+
+\subsection{假设~(H) 的二进区间收敛与局部彗星结构}
+图~\ref{fig:hyp_h}(a) 展示了各二进区间 $(X/2,X]$（$X=2^{10},\ldots,2^{24}$ 及 $(2^{24},3\times10^7]$）上实测分拆数 $r(N)$ 相对理论预测的均方根相对误差。由于简化主项 $F(N)=\frac{N}{2\log^2N}\Sg(N)$ 略去了对数积分主项
+\[
+ F_{\mathrm{Li}}(N)=\frac{1}{2}\Sg(N)\int_2^{N-2}\frac{\dd t}{\log t\,\log(N-t)}
+ =\frac{N}{2\log^2N}\Sg(N)\Bigl(1+\frac{2}{\log N}+\frac{6}{\log^2N}+\cdots\Bigr)
+\]
+中的次主项，相对误差 $r(N)/F(N)-1$ 随 $X$ 增大沿 $2/\log X$ 缓慢收敛（在 $3\times10^7$ 处约为 $13.6\%$）；但若改以 $F_{\mathrm{Li}}(N)$ 为基准，均方根相对误差迅速按幂律从 $13.7\%$ 降至 $0.20\%$，区间 $(2^{24},3\times10^7]$ 内偏差超过 $2\%$ 的偶数比例已降为零，偏差超过 $1\%$ 的比例仅为 $1.4\times10^{-5}$。更重要的是，在同区块内比较比值 $r(Pk+i)/r(Pk)$ 时，光滑因子的共同次主项彼此抵消，这解释了为何在 $N\sim10^5$--$10^7$ 的有限尺度下，真实分拆数的逆序统计便已与奇异级数极限模型高度一致。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig1_hyp_h.pdf}
+ \caption{假设~(H) 的实证诊断与模六局部彗星。（a）各二进区间上 $r(N)$ 相对主项 $F(N)$ 及对数积分主项 $F_{\mathrm{Li}}(N)$ 的均方根相对误差；（b）首个真实模六奇异级数逆序 $k=28361$（$N=170166$）附近的局部分拆数 $r(N)$ 与 $F_{\mathrm{Li}}(N)$，其中 $N+4=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$ 恰好实现第~\ref{sec:mod6} 节的五素数构造并首次在实测中以 $r(170170)=1902>r(170166)=1863$ 超越主峰分支。}
+ \label{fig:hyp_h}
+\end{figure}
+
+图~\ref{fig:hyp_h}(b) 进一步聚焦首个真实的模六奇异级数逆序 $k=28361$（$N=170166$）：在周围连续十个区块中，$6k$ 均稳定居于上分支主峰，唯独偏移项 $N+4=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$ 因同时被五个连续奇素数整除而获得足够大的局部增益，一举反超主峰分支；这恰是第~\ref{sec:mod6} 节用于导出初等下界 $1/170170$ 的典型构造。
+
+\subsection{各素数阶乘的实证汇总与首次逆序记录}
+表~\ref{tab:blocks} 汇总了 $n=2,\ldots,7$（即 $P=6$ 至 $510510$）的实测与理论对照结果，表~\ref{tab:mod6_first5} 则列出模六情形前五个真实奇异级数逆序的素因子分解与分拆数记录。
+
+\begin{table}[!htb]
+ \centering
+ \caption{素数阶乘区块（$n=2$--$7$）的实测分拆数 $r(N)$（$N\le 3\times10^7$）、奇异级数 $\Sg(N)$（$N\le 1.2\times10^8$）及概率模型~\eqref{eq:law} 对照。表中 $\hat{d}_{n,\mathrm{fam}}$ 为最易逆序族 $i=jP/x$（$1\le j<x$）的平均例外频率，$s_n^{(1)}$ 为仅与该族比较时的首项胜出概率（满足 $s_n\le s_n^{(1)}$）。}
+ \label{tab:blocks}
+ \small
+ \setlength{\tabcolsep}{4.2pt}
+ \begin{tabular}{@{}rrrrrrrrrr@{}}
+  \toprule
+  $n$ & $x$ & $P_n$ & $K_r$ & $\hat{s}_n^{(r)}$ & $\hat{s}_n^{(\Sg)}$ & $s_n^{(1)}$ & $\hat{d}_{n,\mathrm{fam}}^{(r)}$ & $\hat{d}_{n,\mathrm{fam}}^{(\Sg)}$ & $d_{n,P/x}$ \\
+  \midrule
+  2 & 3 & 6 & 4{,}999{,}999 & 99.991\% & 99.991\% & 99.993\% & $0.00431\%$ & $0.00444\%$ & $0.00450\%$ \\
+  3 & 5 & 30 & 999{,}999 & 96.25\% & 96.01\% & 96.25\% & $0.937\%$ & $0.997\%$ & $0.927\%$ \\
+  4 & 7 & 210 & 142{,}856 & 95.56\% & 95.42\% & 95.48\% & $0.738\%$ & $0.760\%$ & $0.766\%$ \\
+  5 & 11 & 2{,}310 & 12{,}986 & 77.08\% & 76.65\% & 77.33\% & $2.417\%$ & $2.432\%$ & $2.378\%$ \\
+  6 & 13 & 30{,}030 & 998 & 79.26\% & 78.90\% & 81.56\% & $2.004\%$ & $1.377\%$ & $1.614\%$ \\
+  7 & 17 & 510{,}510 & 57 & 29.82\%$^*$ & 64.53\% & 68.10\% & $16.67\%^*$ & $2.003\%$ & $2.209\%$ \\
+  \bottomrule
+ \end{tabular}
+ \\[3pt]
+ \parbox{\textwidth}{\footnotesize\sffamily\kaishu $^*$ 注：对 $P_7=510510$，$N\le 3\times10^7$ 仅覆盖前 $K_r=57$ 个区块；在 $k$ 较小时，光滑主项 $N/\log^2N$ 跨过宽度为 $510510$ 的单块时已有显著正增长（例如 $k=1$ 时块尾几乎为块首的两倍），导致实测 $\hat{s}_7^{(r)}$ 远低于渐近极限，直观体现了“先固定 $n$ 再令 $K\to\infty$”这一极限顺序的重要性。}
+\end{table}
+
+\begin{table}[!htb]
+ \centering
+ \caption{模六情形（$P=6$）前五个真实奇异级数逆序记录（按 $k$ 递增），均对应于偏移项被五个连续或相邻奇素数整除且首项不含小奇素因子的情形。}
+ \label{tab:mod6_first5}
+ \small
+ \setlength{\tabcolsep}{4.5pt}
+ \begin{tabular}{@{}rrlclrrr@{}}
+  \toprule
+  $k$ & $6k$ & $6k$ 的素因子分解 & $i$ & $6k+i$ 的素因子分解 & $\Sg$ 比值 & $r(6k)$ & $r(6k+i)$ \\
+  \midrule
+  28{,}361 & 170{,}166 & $2\cdot3\cdot79\cdot359$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot17$ & 1.0182 & 1{,}863 & 1{,}902 \\
+  31{,}698 & 190{,}188 & $2^2\cdot3^4\cdot587$ & 2 & $2\cdot5\cdot7\cdot11\cdot13\cdot19$ & 1.0250 & 2{,}069 & 2{,}095 \\
+  38{,}371 & 230{,}226 & $2\cdot3\cdot38371$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot23$ & 1.0158 & 2{,}440 & 2{,}444 \\
+  48{,}381 & 290{,}286 & $2\cdot3^2\cdot16127$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot29$ & 1.0055 & 2{,}840 & 2{,}919 \\
+  56{,}723 & 340{,}338 & $2\cdot3\cdot131\cdot433$ & 2 & $2^2\cdot5\cdot7\cdot11\cdot13\cdot17$ & 1.0240 & 3{,}335 & 3{,}396 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+表~\ref{tab:blocks} 中有两处值得注意的算术细节：其一，对于 $P=30,\,210,\,2310,\,30030,\,510510$，各自的首个奇异级数逆序分别发生在 $(k,i)=(200,6)$、$(20,90)$、$(20,210)$、$(24,25410)$ 与 $(25,360360)$，全部落入定理~\ref{th:main}(1) 的最易逆序偏移族 $i=jP/x$，且其核心素因子增项恰好依次为紧随 $x$ 之后的素数乘积 $7\cdot11\cdot13$、$11\cdot13$、$13\cdot17$、$17\cdot19$ 与 $19\cdot23$；其二，对 $P=30$（$x=5$），由于 $\frac{6}{5}\cdot\frac{10}{9}=\frac{4}{3}$，事件 $\{\xi_7=\xi_{11}=+1\}$（概率 $1/77$）恰好落在临界点 $w_7+w_{11}=w_5$ 上，在有限范围 $K\le4\times10^6$ 内，条件 $77\mid(5k+j)$ 使偏移项的余因子 $(30k+i)/462$ 远小于 $k$，其所含大素数因子整体偏小、对应权重 $w_q$ 偏大，从而使 $\hat{d}_{3,\mathrm{fam}}^{(\Sg)}=0.997\%$ 略高于极限模型值 $0.927\%$（该有限样本偏移随 $K\to\infty$ 按 $O((\log K)^{-2})$ 消失）。
+
+\subsection{模六收敛过程、固定偏移标度律与整块胜出率衰减}
+图~\ref{fig:mod6_conv} 追踪了模六情形累计例外频率 $\hat{d}_{2,i}(K)$ 随区块数 $K$ 的演化过程。在 $K<10^4$ 处，小偶数分拆数的随机涨落（例如 $k=1$ 时 $r(6)=1\le r(8)=1,\,r(10)=2$）造成大量早期“伪逆序”，使实测频率高达 $4\%$--$6\%$；随着 $K$ 增大，这些早期小样本噪声以 $O(1/K)$ 的速度迅速稀释，在首个奇异级数逆序 $k=28361$ 之后，$r(N)$ 与 $\Sg(N)$ 的四条曲线共同收敛至第~\ref{sec:mod6} 节严格证明的有理数区间 $[2.730,9.000]\times10^{-5}$ 中央，在 $K=5\times10^6$（实测 $r$）与 $K=2\times10^7$（精确 $\Sg$）处分别达到 $4.31\times10^{-5}$ 与 $4.44\times10^{-5}$，与基于 $10^8$ 次独立抽样得到的概率模型估计 $(4.50\pm0.07)\times10^{-5}$ 高度一致（偏差在一倍标准误以内）。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig2_mod6_conv.pdf}
+ \caption{模六情形（$P=6$）累计例外频率随区块数 $K$ 的实证收敛。（a）双对数全局视角，展示早期小 $N$ 涨落以 $O(1/K)$ 衰减并在 $k=28361$ 后与奇异级数轨迹汇合；（b）$K\in[5\times10^4,\,2\times10^7]$ 的线性纵轴放大，实测 $r$（至 $K=5\times10^6$）与 $\Sg$（至 $K=2\times10^7$）均稳定落入第~\ref{sec:mod6} 节证得的有理界带 $[2.73,\,9.00]\times10^{-5}$ 内部并逼近概率模型极限 $4.50\times10^{-5}$。}
+ \label{fig:mod6_conv}
+\end{figure}
+
+图~\ref{fig:scaling_d} 对定理~\ref{th:main}(1) 的标度律 $d_{n,jP/x}\asymp(\log x)^{-2}$ 进行了跨五个数量级（$x=3$ 至 $100003$）的检验。左图清晰呈现了小 $x$ 处的“孪生素数锯齿”现象：当 $x$ 恰为孪生素数对的较小素数（如 $x=11,\,17,\,29,\,41$）时，紧邻素数 $q=x+2$ 携带接近 $1$ 的归一化权重，使 $d_{n,jP/x}$ 明显高于紧随其后的 $x=13,\,19,\,31,\,43$。右图仿照归一化诊断图绘制了 $Q(x)=d_{n,P/x}\log^2 x$：随 $x$ 增大，$Q(x)$ 摆脱局部锯齿并平缓攀升（在 $x=100003$ 处达 $0.594\pm0.004$）。若忽略随机级数中的负项，仅考虑两个正素数 $x<q<r$ 满足 $u_q+u_r>1$ 的连续主积分近似
+\[
+ I_2(x)=\frac{1}{2}\iint_{\substack{0<u,v<1\\u+v>1}}\frac{\dd u\,\dd v}{u\,v\,\log(x/u)\log(x/v)}
+ =\frac{1}{2}\int_0^1\frac{\log\!\bigl(\log(x/(1-u))/\log x\bigr)}{u\,\log(x/u)}\,\dd u,
+\]
+则 $I_2(x)\log^2 x$ 以 $O(1/\log x)$ 的速率收敛于 $\frac{1}{2}\int_0^1\frac{-\log(1-u)}{u}\,\dd u=\frac{\pi^2}{12}\approx0.8225$；而完整模型中的负项贡献会使 $Q(x)$ 产生 $O(\log\log x/\log x)$ 阶的下移，因而 $Q(x)$ 始终位于 $I_2(x)\log^2x$ 曲线下方并随之平缓上升，直观印证了定理~\ref{th:main}(1) 中双边 $(\log x)^{-2}$ 阶的紧性。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig3_scaling_d.pdf}
+ \caption{最易逆序偏移族 $i=jP/x$ 的标度律检验。（a）例外密度 $d_{n,jP/x}$ 随最大素因子 $x=p_n$ 的演化，叠加概率模型~\eqref{eq:law}、精确 $\Sg(N)$ 与实测 $r(N)$ 数据点，凸显小 $x$ 处的孪生素数锯齿尖峰；（b）归一化统计量 $Q(x)=d_{n,P/x}\log^2 x$（含 $2\sigma$ 误差棒）与无负项双素数主积分 $I_2(x)\log^2 x$ 及渐近参考线 $\pi^2/12\approx0.8225$ 的对照。}
+ \label{fig:scaling_d}
+\end{figure}
+
+最后，图~\ref{fig:block_sn} 直观展现了定理~\ref{th:main}(2) 的核心反差：尽管每个固定偏移 $i=jP/x$ 单独超越首项的概率始终不超过 $2.4\%$ 且持续按 $(\log x)^{-2}$ 衰减，但整块首项保持严格最大值的比例 $s_n$（以及仅与这 $x-1$ 个偏移比较所得的上界 $s_n^{(1)}\ge s_n$）却随 $x$ 增大迅速跌落——在 $P_2=6$ 处高达 $99.99\%$，到 $P_5=2310$ 已降至 $76.6\%$，在 $n=12$（$x=37$）首次跌破 $50\%$（$s_{12}^{(1)}\approx47.0\%$），至 $n=200$（$x=1223$）时 $s_{200}\le s_{200}^{(1)}\approx4.56\%$。右图的对数坐标进一步显示，$s_n^{(1)}$ 随 $\log x$ 增大的衰减斜率不断变陡，在 $x\sim10^3$ 附近已明显超过 $(\log x)^{-3}$，印证了定理~\ref{th:main}(2) 中“快于 $(\log x)^{-1}$ 任意次幂”的渐近行为。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig4_block_sn.pdf}
+ \caption{单偏移低例外率与整块首项胜出率快速衰减的对照。（a）线性概率尺度下，整块胜出率实测值 $\hat{s}_n^{(r)},\,\hat{s}_n^{(\Sg)}$ 及子族上界 $s_n^{(1)}\ge s_n$ 随 $x=p_n$ 从 $99.99\%$ 急剧下降至 $4.6\%$，与全程低于 $2.4\%$ 的单偏移例外率 $d_{n,P/x}$ 形成鲜明对比；（b）以 $\log x$ 为横轴的双对数视图，展示 $s_n^{(1)}$ 相对 $(\log x)^{-2}$ 与 $(\log x)^{-3}$ 参考斜率的加速下弯趋势。}
+ \label{fig:block_sn}
+\end{figure}
+
+\FloatBarrier
+\appendix
+\section{Li--Liu 附录~B 中谱热图与零点计数的解析说明}\label{app:liliu}
+Li--Liu~\cite[附录~B]{LiLiu2026} 在 $N=30030$ 处开展了完整的数值检验，并在附录~B.4 绘出了有限谱乘积 $\log_{10}|X_{30030}(q)|$ 的热图（图~B.1）与临界线零点分布图（图~B.2）。由于 $N=30030=2\cdot3\cdot5\cdot7\cdot11\cdot13=P_6$ 恰好是本文研究的第六个素数阶乘峰值，本附录从解析角度解释上述两图所呈现的几何结构与零点计数规律，并说明其如何通过命题~\ref{prop:H} 为定理~\ref{th:main} 提供理论前提。
+
+\subsection{代表整数 \texorpdfstring{$30030,\,170100,\,170166,\,170170$}{30030, 170100, 170166, 170170} 的宽权分解与谱尺度对照}
+在~\cite[附录~B.1--B.3]{LiLiu2026} 中，作者对 $N=30030$ 选取 $C^6$ 宽截断函数 $\eta$（参数 $A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$，在 $[1000,N-1000]$ 上恒等于 $1$）及对称权 $f(u)f(1-u)=\eta(Nu)^2/[\log(Nu)\log(N(1-u))]$，得到无序分拆数的精确宽权分解（\cite[命题~B.1 与~(B.3)]{LiLiu2026}）：
+\[
+ r(N)=A-\frac{N}{2}B-\frac{C_{\mathrm{pp}}}{2}+E,
+\]
+其中 $A=\Sg(N)\int_{A_{\mathrm{cut}}}^{N/2}\frac{\eta(x)^2}{\log x\,\log(N-x)}\,\dd x$ 为宽权主积分，$B=\langle T_{N,1}v_W,v_W\rangle$ 为 Hardy 残差二次型，而 $C_{\mathrm{pp}}/2$ 与 $E$ 分别扣除高次素数幂与补回端点漏计。在 $N=30030$ 处，该分解给出
+\[
+ 851.831147718741+18.978671254276-10.167587131164+44.357768163348
+ \approx 905.0000000052
+\]
+（结合误差界 $\varepsilon_r\approx0.275$ 唯一锁定 $r(30030)=905$），与本文第~\ref{sec:numerics} 节的 NTT 计算完全吻合。
+
+为把 Li--Liu 附录~B 的单个实例与本文素数阶乘区块对比统一起来，我们将完全相同的宽权（$A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$）、Hardy 空间检验向量范数公式~\cite[(7.15)]{LiLiu2026}（记 $Q_W(N)=\|v_W\|_{H_N}^2$），以及附录~B.4 中完整的 $2562$ 节点离散化 Hermite 算子矩阵 $C_N$（高度 $40$、网格步长 $1/16$、素数截断 $2\times10^5$）一并推广计算至以下四个代表偶数（计算代码见配套仓库中的 \path{compute_appendix_cases.py}、\path{compute_spectral_operators.py} 与 C++ 核心 \path{spectral_core.cpp}，全部宽权与全谱数据均保存于 \path{data/} 目录）：
+\begin{itemize}
+\item $N=30030=2\cdot3\cdot5\cdot7\cdot11\cdot13=P_6$：Li--Liu 附录~B 的基准素数阶乘峰值；
+\item $N=170100=2^2\cdot3^5\cdot5^2\cdot7=810\,P_4$：与 $170170$ 同属一个 $P_4=210$ 区块的高阶素数阶乘峰值；
+\item $N=170166=2\cdot3\cdot79\cdot359=28361\,P_2$：模六区块中被首次真实反超的首项；
+\item $N=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17=170100+70=170166+4$：同时充当 $170166$ 的模六逆序偏移项与 $170100$ 的 $P_4$ 块内偏移项。
+\end{itemize}
+表~\ref{tab:app_cases} 与图~\ref{fig:app_cases} 汇总了这四个整数的精确对照结果。
+
+\begin{table}[!htb]
+ \centering
+ \caption{四个代表整数在 Li--Liu 宽权（$A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$）下的精确分解、假设~R 谱阈值 $\delta_N$、精确 Rayleigh 商下界 $|B|/(Q_W\delta_N)$ 及完整 $2562$ 节点离散算子范数比 $\|C_N\|/\delta_N$ 与实零点计数 $N_X(0)$。}
+ \label{tab:app_cases}
+ \small
+ \setlength{\tabcolsep}{2.9pt}
+ \begin{tabular}{@{}rrrrrrrrrrr@{}}
+  \toprule
+  $N$ & $r(N)$ & $A$ & $-\tfrac{N}{2}B$ & $-\tfrac{C_{\mathrm{pp}}}{2}$ & $E$ & $\Sg(N)$ & $\delta_N$ & $\frac{|B|}{Q_W\delta_N}$ & $\frac{\|C_N\|}{\delta_N}$ & $N_X(0)$ \\
+  \midrule
+  30{,}030 & 905 & 851.83 & $+18.98$ & $-10.17$ & $+44.36$ & 5.1213 & 0.4323 & 6.01\% & 0.8269 & 0 \\
+  170{,}100 & 2{,}957 & 2{,}951.88 & $-11.88$ & $-21.95$ & $+38.95$ & 4.2250 & 0.2083 & 1.23\% & 1.0002 & 2 \\
+  170{,}166 & 1{,}863 & 1{,}874.72 & $-25.31$ & $-8.51$ & $+22.10$ & 2.6824 & 0.1660 & 3.29\% & 0.9935 & 0 \\
+  170{,}170 & 1{,}902 & 1{,}908.94 & $-32.95$ & $-0.77$ & $+26.78$ & 2.7313 & 0.1675 & 4.25\% & 1.0397 & 2 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig6_appendix_cases.pdf}
+ \caption{四个代表偶数 $N=30030,\,170100,\,170166,\,170170$ 的同图对照。（a）Li--Liu 宽权分解中残差项 $-NB/2$、高次素数幂项 $-C_{\mathrm{pp}}/2$ 与端点修正项 $E$ 占分拆数 $r(N)$ 的百分比；（b）假设~R 谱阈值 $\delta_N$（菱形）、完整 $2562$ 节点离散矩阵范数 $\|C_N\|$（星号）与精确宽权 Rayleigh 商下界 $|B|/Q_W(N)\le\|T_{N,1}\|$（方框）的对数尺度比较。}
+ \label{fig:app_cases}
+\end{figure}
+
+上述精确结果直观揭示了三点现象。第一，素数阶乘的层级决定了同一偏移项 $170170$ 的胜负：在 $P_2=6$ 区块中，$170170$ 凭借五个奇素因子 $5,7,11,13,17$ 获得 $\Sg(170170)/\Sg(170166)=1.0182>1$ 并以 $r(170170)=1902>1863$ 胜出；但在 $P_4=210$ 区块中，面对集齐 $2,3,5,7$ 的峰值 $170100$，其 $\Sg$ 比值降至 $64/99\approx0.6465$，实测比值 $1902/2957\approx0.6432$ 与之精确吻合，同时高次素数幂修正 $C_{\mathrm{pp}}/2$ 在 $170170$ 处因互素条件排除五个小奇素数而锐减至 $0.77$（仅占 $0.04\%$）。第二，谱归一化阈值 $\delta_N=\sqrt{\Sg(N)(\log N)^3/N}$ 随 $\Sg(N)$ 同步抬升：在同量级下，峰值 $170100$ 的 $\delta_N=0.2083$ 较 $170166$（$0.1660$）高出约 $25\%$，而 $170170$（$0.1675$）亦微高于 $170166$。第三，在算子范数层面，我们的 $2562$ 节点全谱计算在 $N=30030$ 处逐位复现了 Li--Liu 附录~B.4 报告的极值特征值 $\lambda_{\min}\approx-0.353421$、$\lambda_{\max}\approx+0.357462$ 与 $\|C_{30030}\|/\delta_{30030}\approx0.826864$，且四个整数上的离散宽权二次型 $\langle C_N v_W,v_W\rangle$ 均与表~\ref{tab:app_cases} 的精确残差 $B(N)$ 吻合至 $10^{-5}$--$10^{-6}$ 量级；四个整数的精确宽权 Rayleigh 商下界 $|B|/Q_W(N)$ 仅占各自 $\delta_N$ 的 $1.2\%$--$6.0\%$（$Q_W(30030)\approx0.0487$，后三者 $Q_W\approx0.0544$），而全离散矩阵范数 $\|C_N\|$ 则紧密跟踪 $\delta_N$ 的数量级（比值位于 $0.827$--$1.040$）。此外，在 $P_6=30030$ 的首个区块（$k=1$）内，由于光滑增长因子跨过宽达 $30030$ 的区块已有明显递增，仅缺少素因子 $13$ 的偏移项 $34650=30030+4620$（$\Sg$ 比值为 $11/12$）实测 $r(34650)=908>905$，而真正由大素数驱动的奇异级数逆序直到 $k=24$（$N=720720,\,i=25410$，增因子 $17\cdot19$）才首次出现。
+
+\subsection{图~B.1 谱热图的四重几何特征}
+在 $\mathrm{GRH}(N)$ 下，紧自伴算子 $T_N$（及其在附录~B.4 中由 $2562$ 个边界求积节点离散化得到的 Hermite 矩阵 $C$）具有实特征值序列 $\{\lambda_j\}$，满足 $\sum_j\lambda_j^2=\|T_N\|_{\mathrm{HS}}^2<\infty$。标准复切片上的谱函数（\cite[命题~6.1 与命题~B.5]{LiLiu2026}）具有乘积形式
+\begin{equation}
+ X_N(q)=\det\!\Bigl(I-\frac{4q(1-q)}{\delta_N^2}\,T_N^2\Bigr)
+ =\prod_j\Bigl(1-\frac{4\lambda_j^2}{\delta_N^2}\,q(1-q)\Bigr).
+ \label{eq:spec_prod}
+\end{equation}
+将复变量写成中心化坐标 $q=\frac{1}{2}+u+iv$（$u=\operatorname{Re}q-\frac{1}{2},\,v=\operatorname{Im}q$），直接展开得
+\[
+ 4q(1-q)=1-4(u+iv)^2=(1-4u^2+4v^2)-8iuv.
+\]
+记归一化特征值模为 $\rho_j:=|\lambda_j|/\delta_N$。由上述展开立即可见 Li--Liu 图~B.1 中热图 $\log_{10}|X_{30030}(q)|$ 呈现的四项核心几何特征：
+\begin{enumerate}
+\item \emph{四重镜像对称与边界归一化：}变换 $u\mapsto-u$ 与 $v\mapsto-v$ 仅使 $4q(1-q)$ 取复共轭，故 $|X_N(q)|$ 同时关于临界线 $\operatorname{Re}q=1/2$ 左右对称、关于实轴 $\operatorname{Im}q=0$ 上下对称（对应~\cite[(6.2)--(6.4)]{LiLiu2026}），且在 $q=0,1$ 处恒满足 $X_N(0)=X_N(1)=1$（即 $\log_{10}|X_N|=0$）。
+\item \emph{实轴上的明亮“束腰”与 $\rho_1=1$ 相变：}在实线段 $v=0,\,u\in[-1/2,1/2]$ 上，有 $4q(1-q)=1-4u^2\in[0,1]$。只要全部特征值满足 $\rho_j<1$，每个乘子便满足 $1-\rho_j^2(1-4u^2)\ge1-\rho_1^2>0$，在实线段上绝不取零——例如 $N=30030$（$\rho_1\approx0.8269$，$\rho_2\approx0.8175$）与 $N=170166$（$\rho_1\approx0.9935$），这正是图~\ref{fig:spectral_mech}(a1) 与~(a3) 中沿 $\operatorname{Im}q=0$ 形成明亮束腰、且与“无偏离临界线的实零点”等价的几何信号。反之，一旦最大归一化特征值 $\rho_1$ 越过 $1$，束腰在 $q=1/2$ 处闭合并沿实轴水平分裂出一对实零点（图~\ref{fig:spectral_mech}(a2) 与~(a4) 的菱形标记）。
+\item \emph{临界线两侧的对称深暗瓣：}沿临界线 $u=0$，有 $4q(1-q)=1+4v^2\ge1$ 严格递增。在 $N=30030$ 处，一旦 $|v|$ 越过最低零点高度
+\[
+ v_1=\frac{1}{2}\sqrt{\rho_1^{-2}-1}\approx0.3401,\qquad
+ v_2=\frac{1}{2}\sqrt{\rho_2^{-2}-1}\approx0.3522,
+\]
+各主导乘子 $1-\rho_j^2(1+4v^2)$ 依次沿 $\operatorname{Re}q=1/2$ 过零变号，在零点密集区（$0.34\lesssim|v|\lesssim2.0$）大量因子的模长同时偏小，致使 $|X_{30030}(q)|$ 跌落至 $10^{-3}$ 以下，形成上下对称的两片深色暗瓣；图~\ref{fig:spectral_mech}(a1)--(a4) 绘出了全部四个偶数的完整 $2562$ 特征值热图 $\log_{10}|X_N(q)|$，其中 (a1) 精确复现了 Li--Liu 图~B.1 的全貌。
+\item \emph{远离临界线的外围亮晕：}当 $|u|>0$ 时，虚部 $-8iuv$ 使任意因子与零严格分离；当 $|v|$ 进一步增大时，所有满足 $\rho_j^2(1+4v^2)>2$ 的因子的模长均严格大于 $1$，导致 $|X_N(q)|$ 在边界处迅速抬升，在图~B.1 的上下缘及四角呈现 $\log_{10}|X_{30030}(q)|>1$ 的明亮外环。
+\end{enumerate}
+
+\subsection{图~B.2 的零点分类、零点计数公式与定理~\ref{th:main} 的联系}
+由~\eqref{eq:spec_prod}，记 $d_j:=\delta_N^2/\lambda_j^2=\rho_j^{-2}$，则每个非零特征值 $\lambda_j$ 对应的零点满足 $q(1-q)=d_j/4$，即 $(q-\frac{1}{2})^2=\frac{1}{4}(1-d_j)$（\cite[命题~6.3 与命题~B.5]{LiLiu2026}）：当 $d_j>1$（即 $0<\rho_j<1$）时给出临界线 $\operatorname{Re}q=1/2$ 上的共轭零点对 $q_j^\pm=\frac{1}{2}\pm\frac{i}{2}\sqrt{d_j-1}$（Li--Liu 称之为 Riemann 零点类比）；当 $d_j=1$（$\rho_j=1$）时退化为 $q=1/2$ 处二重零点；而当 $0<d_j<1$（$\rho_j>1$）时分裂为实区间 $(0,1)$ 上的一对偏离临界线的实零点 $q_j^\pm=\frac{1}{2}\pm\frac{1}{2}\sqrt{1-d_j}$（靠近端点 $0,1$ 的 Siegel 零点类比）。由此亦立即得到无零区域与算子范数的精确等价：对任意 $0<\eta<1/2$，$X_N(q)\neq0$（$\operatorname{Re}q>1-\eta$）当且仅当 $\|T_N\|\le \delta_N/(2\sqrt{\eta(1-\eta)})$。
+
+记标准复切片上虚部不超过 $T$ 的零点计数函数（计重数）为
+\[
+ N_X(T):=\#\{q\in\CC:X_N(q)=0,\ |\operatorname{Im}q|\le T\}\qquad(T\ge0).
+\]
+这一计数函数与算子谱分布之间存在如下精确对应关系。
+
+\begin{proposition}\label{prop:zeros}
+在 $\mathrm{GRH}(N)$ 与~\eqref{eq:spec_prod} 下，对任意高度 $T\ge0$，谱函数 $X_N(q)$ 的零点计数精确等于
+\begin{equation}
+ N_X(T)=2\,\#\Bigl\{j:|\lambda_j|\ge\frac{\delta_N}{\sqrt{1+4T^2}}\Bigr\},
+ \label{eq:zero_count}
+\end{equation}
+并满足 Hilbert--Schmidt 计数上界
+\begin{equation}
+ N_X(T)\le \frac{2(1+4T^2)}{\delta_N^2}\|T_N\|_{\mathrm{HS}}^2.
+ \label{eq:zero_hs}
+\end{equation}
+特别地，当 $T=0$ 时，$N_X(0)=2\,\#\{j:|\lambda_j|\ge\delta_N\}$ 恰好计数全部实轴零点（含 $q=1/2$ 处的二重零点），且 $N_X(0)=0\iff\|T_N\|<\delta_N$（即假设~\textup{R} 成立且 $q=1/2$ 非零点）。
+\end{proposition}
+
+\begin{proof}
+由上述零点分类，每个非零特征值 $\lambda_j$ 恰贡献 $2$ 个复切片零点（计重数）。若 $|\lambda_j|\ge\delta_N$，则该对零点均落在实轴上，自动满足 $|\operatorname{Im}q|=0\le T$ 且 $|\lambda_j|\ge\delta_N\ge\delta_N/\sqrt{1+4T^2}$；若 $0<|\lambda_j|<\delta_N$，则该对共轭零点位于 $\operatorname{Re}q=1/2$，其虚部满足 $|\operatorname{Im}q|=\frac{1}{2}\sqrt{(\delta_N/\lambda_j)^2-1}\le T$ 当且仅当 $|\lambda_j|\ge\delta_N/\sqrt{1+4T^2}$。汇总两种情形即得精确公式~\eqref{eq:zero_count}。又因 $\sum_j\lambda_j^2=\|T_N\|_{\mathrm{HS}}^2$，对~\eqref{eq:zero_count} 应用 Chebyshev 不等式：
+\[
+ \#\Bigl\{j:|\lambda_j|\ge\frac{\delta_N}{\sqrt{1+4T^2}}\Bigr\}
+ \le \frac{1+4T^2}{\delta_N^2}\sum_j\lambda_j^2
+ =\frac{1+4T^2}{\delta_N^2}\|T_N\|_{\mathrm{HS}}^2,
+\]
+乘以 $2$ 即得上界~\eqref{eq:zero_hs}。取 $T=0$ 立即得到关于实零点与 $\|T_N\|<\delta_N$ 的等价刻画。
+\end{proof}
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=0.96\textwidth]{figures/fig5_spectral_mech.pdf}
+ \caption{四个代表偶数 $N=30030,\,170100,\,170166,\,170170$ 的完整 $2562$ 特征值谱热图与零点计数分析。（a1）--（a4）完整有限谱乘积 $\log_{10}|X_N(q)|$ 在 $[0,1]\times[-2,2]$ 上的热图，青色圆圈标出临界线 $\operatorname{Re}q=1/2$ 上的零点，黄心红框菱形标出 $\rho_1>1$ 时分裂出的实轴零点对（(a1) 精确复现 Li--Liu 图~B.1）；（b）命题~\ref{prop:zeros} 的零点计数阈值曲线 $\rho(T)=(1+4T^2)^{-1/2}$，并同图标出四个偶数的极值归一化特征值 $\rho_1=\|C_N\|/\delta_N$ 及其低位特征值分布；（c）由全部 $2562$ 个特征值算得的精确零点计数阶梯函数 $N_X(T)$，清晰展示 $T=0$ 处的 $N_X(0)=0$ 与 $N_X(0)=2$ 分叉及 $T\le3$ 内的零点增长规律。}
+ \label{fig:spectral_mech}
+\end{figure}
+
+命题~\ref{prop:zeros} 与图~\ref{fig:spectral_mech} 不仅解释了 Li--Liu 图~B.1--B.2 的核心现象，还通过四整数对照揭示了一个值得注意的定量细节。首先，由于 $T_N$ 是 Hilbert--Schmidt 算子，由~\eqref{eq:zero_hs} 可知任意有限高度 $|\operatorname{Im}q|\le T$ 内只有有限多个零点：在 $N=30030$ 处，最低两对零点紧密相邻于 $|\operatorname{Im}q|\approx0.3401$ 与 $0.3522$，高度 $|\operatorname{Im}q|\le2$ 内共有 $N_X(2)=26$ 个临界线零点（与 Li--Liu 图~B.2 完全一致）；而在 $N=170100,\,170166,\,170170$ 处，随 $N$ 增大零点密度略有抬升，$N_X(2)$ 依次增至 $32,\,36,\,38$。其次，四个偶数在临界阈值 $\rho=1$ 两侧呈现了鲜明对照：在 $N=30030$（$\rho_1\approx0.8269$）与 $N=170166$（$\rho_1\approx0.9935$）处，全部 $2562$ 对零点均严格落在临界线 $\operatorname{Re}q=1/2$ 上（$N_X(0)=0$，$170166$ 的最低零点低至 $v_1\approx0.0575$）；而在 $N=170100$ 与 $N=170170$ 处，离散模型的唯一极值负特征值分别略微越过 $\delta_N$（$\rho_1\approx1.00016$ 与 $1.03972$），按命题~\ref{prop:zeros} 恰在实轴上分裂出一对对称实零点 $0.5\pm0.0090$ 与 $0.5\pm0.1369$（其余 $2561$ 对零点仍全部位于临界线上，次低零点分别为 $v_2\approx0.0410$ 与 $0.1454$）。这一现象在素数截断翻倍至 $4\times10^5$（极值变化 $<2\times10^{-8}$）、网格步长加密至 $1/24$（$\rho_1$ 变化 $<3\times10^{-5}$）以及边界高度增至 $60$（$\rho_1$ 略升至 $1.0021$ 与 $1.0426$）时均保持稳定。
+
+需要强调的是，上述实零点并不削弱本文命题~\ref{prop:H} 与定理~\ref{th:main} 所依赖的理论前提：一方面，单位常数版的假设~R 仅针对“充分大的偶数 $N$”提出，且以上离散模型沿用的是 Li--Liu 附录~B.4 的早期固定带形区域 $(1/\log N,1/8)$；如第~\ref{sec:weights} 节命题~\ref{prop:H} 后的注所述，Li--Liu 在最新报告~\cite{LiLiu2026} 中已将大 $N$ 时的 Hardy 带形边界向右平移至 $\frac{1}{4}-2c(N)$ 与 $\frac{1}{4}-c(N)$，从而仅在 $\mathrm{GRH}$ 下即得几乎所有偶数上的假设~R。另一方面，即便在原固定带形模型中，这四个有限尺度偶数上的 $\|C_N\|/\delta_N$ 仍稳定在 $O(1)$ 量级，更弱的假设~S（即命题~\ref{prop:H} 所需的 $\|T_N\|=o(\Sg(N))$，等价于在 $\operatorname{Re}q>1-\eta_N$ 内无零点）仍保有极大安全余量——四个偶数的 $\|C_N\|/\Sg(N)$ 仅在 $4.9\%$--$7.0\%$ 之间，且 $170170$ 最右侧的实零点位于 $\operatorname{Re}q\approx0.637$，距 $q=1$ 依然遥远。最后仍须与~\cite[附录~B.4]{LiLiu2026} 保持同样的审慎态度：上述计算针对的是有限求积节点离散化矩阵 $C_N$ 在有限素数截断下的谱模型，因未对无穷维算子的截断与离散误差给出严格上界，其本身仅作为直观的数值刻画，而不构成对无穷维算子 $T_{N,1}$ 满足或违背假设~R 的严格证明。
+
+\FloatBarrier
+\begin{thebibliography}{10}
+
+\bibitem{Billingsley1999}
+P.~Billingsley, \emph{Convergence of Probability Measures}, 2nd ed., Wiley Series in Probability and Statistics, John Wiley \& Sons, New York, 1999.
+
+\bibitem{GoldbachNet}
+Goldbach Verification Network, \emph{Live paper: Goldbach conjecture statistics above $4\times10^{18}$}, available at \url{https://goldbach.net01.io/paper}.
+
+\bibitem{GouWangXu2026}
+H.~Gou, V.~Y. Wang, and M.~W. Xu, \emph{Landau's problems through ratios of $L$-functions}, arXiv:2611.18825, 2026.
+
+\bibitem{HardyLittlewood1923}
+G.~H. Hardy and J.~E. Littlewood, \emph{Some problems of `Partitio numerorum'; III: On the expression of a number as a sum of primes}, Acta Math.\ \textbf{44} (1923), 1--70.
+
+\bibitem{IwaniecKowalski2004}
+H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, Amer.\ Math.\ Soc.\ Colloq.\ Publ., vol.~53, American Mathematical Society, Providence, RI, 2004.
+
+\bibitem{LiLiu2026}
+J.~Li and J.~Liu, \emph{A conditional proof of the Goldbach conjecture}, preprint and lecture slides, 2026.
+
+\bibitem{Oliveira2014}
+T.~Oliveira e Silva, S.~Herzog, and S.~Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot10^{18}$}, Math.\ Comp.\ \textbf{83} (2014), no.~288, 2033--2060.
+
+\bibitem{PanPan1981}
+潘承洞, 潘承彪, 《哥德巴赫猜想》, 科学出版社, 北京, 1981.
+
+\bibitem{Sperner1928}
+E.~Sperner, \emph{Ein Satz \"uber Untermengen einer endlichen Menge}, Math.\ Z.\ \textbf{27} (1928), 544--548.
+
+\bibitem{WangHuangDai}
+L.~Wang, Y.~Huang, and Z.-C.~Dai, \emph{Fractal in the statistics of Goldbach partition}, preprint, 2006.
+
+\end{thebibliography}
+
+\end{document}

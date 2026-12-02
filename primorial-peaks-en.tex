@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,microtype,placeins,caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font={footnotesize,sf},labelfont={bf,sf},labelsep=period,skip=6pt}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\pagestyle{headings}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Sg}{\mathfrak{S}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{1em}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\title{Goldbach Partition Peaks at Primorial Multiples\\[3pt]
+\large Exception Densities at Fixed Offsets and Whole-Block Maxima}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+
+\begin{abstract}
+Let $r(N)$ denote the number of unordered representations of a positive even integer $N$ as a sum of two primes, and let $P=\prod_{p\le x}p$ ($x=p_n$, $n\ge2$) be the $n$-th primorial. In their numerical study of fractal structures in Goldbach's comet, Wang, Huang, and Dai formulated Conjecture~2, asserting that the leading entry $r(Pk)$ of each block $\{Pk,\,Pk+2,\,\ldots,\,Pk+P-2\}$ is typically strictly larger than every other entry $r(Pk+i)$. Under an unweighted Hardy--Littlewood asymptotic hypothesis~(H) in natural density, we give a systematic quantitative analysis of this phenomenon.
+
+First, building on the Hardy-space residual operator norm bounds established by Li and Liu under the Generalized Riemann Hypothesis and Spectral Hypothesis~S or~R, we widen the smooth weight function and control endpoint prime pairs on dyadic intervals to prove Hypothesis~(H) rigorously. Under~(H), we then establish: (i)~for every admissible offset $i\in\{2,4,\ldots,P-2\}$, reversals are not finite in number, but occur infinitely often with strictly positive natural density $d_{n,i}>0$; nevertheless, this density satisfies the uniform bound $d_{n,i}\ll(\log x)^{-2}$, which is sharp on the offset family $i=jP/x$ ($1\le j<x$) missing only the prime factor $x$, where $d_{n,i}\asymp(\log x)^{-2}$; (ii)~when all offsets in a block are compared simultaneously, the natural density $s_n$ of blocks in which $r(Pk)$ remains the strict block maximum satisfies $s_n\ll_A(\log x)^{-A}$ for every fixed positive integer $A$, decaying faster than any power of $(\log x)^{-1}$ as $x\to\infty$; (iii)~in the first nontrivial case $P=6$, we obtain the explicit rational-arithmetic bounds $\frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}$. We complement these theorems with exact partition computations for $N\le 3\times10^7$, exact singular-series sieving for $N\le 1.2\times10^8$, and probabilistic-model simulations. Finally, in an appendix we analyze the wide-weight decomposition, spectral heatmaps, and zero-counting law of Li--Liu Appendix~B across four benchmark even integers $N=30030,\,170100,\,170166,\,170170$.
+
+\medskip
+\noindent\textbf{Keywords:} Goldbach partitions; primorials; natural density; Hardy--Littlewood singular series; spectral zero counting.\\
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 11P32; Secondary 11N37, 11K65.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Arithmetic Motivation and Core Questions}
+For any positive even integer $N$, let
+\[
+ r(N)=\#\{(p,q):p\le q\text{ primes},\ p+q=N\}
+\]
+denote the unordered Goldbach partition count of $N$ (for instance, $r(100)=6$, following the unordered convention of~\cite{WangHuangDai}). One of the most striking arithmetic features visible in a scatter plot of ``Goldbach's comet'' is that even integers $N$ divisible by many small odd primes tend to exhibit pronounced local peaks in $r(N)$. The elementary reason is completely transparent: for any odd prime $p$, requiring both summands of a prime pair $(q_1,q_2)$ (with $q_1,q_2\neq p$ and $q_1+q_2=N$) to avoid divisibility by $p$ imposes the congruence restrictions $q_1\not\equiv 0\pmod p$ and $q_1\not\equiv N\pmod p$. When $p\mid N$, these two forbidden residue classes coalesce into a single class; when $p\nmid N$, they are distinct and exclude two residue classes. In local density modulo $p$, divisibility $p\mid N$ therefore contributes a multiplicative gain strictly exceeding $1$:
+\[
+ \frac{1-1/p}{1-2/p}=\frac{p-1}{p-2}>1.
+\]
+Write $x=p_n$ ($n\ge2$) for the $n$-th prime and $P=\prod_{p\le x}p$ for the $n$-th primorial. Because $P$ collects every prime factor up to $x$ at once, inside each even block of length $P$,
+\[
+ \{Pk,\ Pk+2,\ \ldots,\ Pk+P-2\},
+\]
+the leading term $Pk$ enjoys the full small-prime gain $\prod_{2<p\le x}\frac{p-1}{p-2}$, whereas any shifted entry $Pk+i$ with $i\in\{2,4,\ldots,P-2\}$ (hereafter called an \emph{admissible offset}) satisfies $0<i<P$ and therefore misses at least one small odd prime divisor $p\le x$, placing it at an immediate local disadvantage. Studying the hierarchical fractal structure of Goldbach's comet, Wang, Huang, and Dai~\cite{WangHuangDai} formulated Conjecture~2: for every $n\ge2$ and every admissible offset $i$, one has $r(Pk)>r(Pk+i)$, ``with only a few exceptions distributed over the sequence.''
+
+Faced with this conjecture, two fundamental quantitative questions arise immediately:
+\begin{enumerate}
+\item \emph{Are the exceptions finite in number, or are there infinitely many---even with strictly positive natural density?}
+\item \emph{As $n$ grows and the primorial block expands exponentially, does the leading entry $r(Pk)$ still remain the strict maximum across almost all blocks?}
+\end{enumerate}
+Under a natural asymptotic hypothesis, we give direct and unambiguous answers to both questions.
+
+First, \textbf{the exceptions are never finite: there are infinitely many, and every admissible offset $i$ exhibits a strictly positive natural density of reversals.} The arithmetic mechanism is equally transparent. For fixed $n$, the penalty from missing small primes $p\le x$ is at most a finite constant factor, whereas there are infinitely many primes $q>x$ and the product $\prod_{q>x}\frac{q-1}{q-2}$ diverges to infinity. By the Chinese Remainder Theorem, there is a positive-density set of integers $k$ for which $Pk+i$ is simultaneously divisible by several primes $q>x$ while $Pk$ avoids them, allowing the cumulative gain from large primes to overcome the small-prime deficit. For example, in the first nontrivial case $P=6$ ($x=3$), the offset $6k+4$ lacks the prime factor $3$ and suffers only a factor-of-$2$ penalty; as soon as $6k+4$ is simultaneously divisible by $5,7,11,13,17$, it acquires a net multiplicative gain
+\[
+ \frac{4}{3}\cdot\frac{6}{5}\cdot\frac{10}{9}\cdot\frac{12}{11}\cdot\frac{16}{15}
+ =\frac{1024}{495}>2.
+\]
+Whenever the remaining primes $q>17$ contribute a nonnegative net logarithmic shift, a strict reversal $r(6k+4)>r(6k)$ ensues. Indeed, the exact computations of Section~\ref{sec:numerics} show that this five-prime construction produces the very first genuine singular-series reversal in the Goldbach sequence: $170166$ versus $170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$.
+
+Second, \textbf{although every fixed-offset exception density is strictly positive, it is indeed very small; yet in whole-block comparisons, the dominance of the leading term collapses rapidly as $n$ increases.} More precisely, for any fixed admissible offset $i$, the exception density satisfies the uniform bound $0<d_{n,i}\ll(\log x)^{-2}$, and this order is optimal (attained on the family $i=jP/x$ missing only $x$). However, as $n$ grows, a single block already contains $x-1$ offsets in this hardest family alone. Comparing all of them simultaneously against $Pk$ makes ``at least one offset overtakes the leading term'' overwhelmingly typical: the natural density $s_n$ of blocks where $r(Pk)$ stays the strict block maximum decays faster than every negative power of $\log x$. Thus, Conjecture~2 of Wang--Huang--Dai holds in the weak single-offset sense with a tiny positive exception density, but fails dramatically in the strong whole-block maximum sense for large $n$.
+
+\subsection{Notation, Asymptotic Hypothesis, and Main Theorem}
+For a subset $E\subset\ZZ_{\ge1}$, we write its natural density (when the limit exists) and its upper natural density as
+\[
+ \dd(E)=\lim_{K\to\infty}\frac{\#(E\cap[1,K])}{K},\qquad
+ \overline{\dd}(E)=\limsup_{K\to\infty}\frac{\#(E\cap[1,K])}{K}.
+\]
+For a fixed integer $n\ge2$ and an admissible offset $i\in\{2,4,\ldots,P-2\}$, define the single-offset exception density and the whole-block leading-peak density by
+\[
+ d_{n,i}=\dd\{k\ge1:r(Pk+i)\ge r(Pk)\},\quad
+ s_n=\dd\{k\ge1:r(Pk)>r(Pk+i)\text{ for all admissible }i\}.
+\]
+Throughout the paper, all natural densities are taken in the limit order ``fix $n$ first, then let $K\to\infty$.''
+
+Let $C_2=\prod_{p>2}(1-(p-1)^{-2})$ be the twin-prime constant, and following Hardy--Littlewood~\cite{HardyLittlewood1923} (see also~\cite{PanPan1981}), define the unordered main term and singular series by
+\[
+ F(N)=\frac{N}{2\log^2 N}\Sg(N),\qquad
+ \Sg(N)=2C_2\prod_{\substack{p\mid N\\p>2}}\frac{p-1}{p-2}.
+\]
+Our quantitative results rest on the following natural-density version of the unweighted Hardy--Littlewood asymptotic:
+\begin{equation}
+ \frac{r(N)}{F(N)}\longrightarrow 1\qquad(\text{in natural density along even }N\to\infty),
+ \tag{H}
+\end{equation}
+meaning that for every $\varepsilon>0$, the set $\{N\in2\ZZ_{\ge1}:|r(N)/F(N)-1|>\varepsilon\}$ has natural density zero among all positive even integers. Obviously, the classical pointwise unweighted Hardy--Littlewood conjecture implies~(H). In Section~\ref{sec:weights} we prove rigorously that within the conditional framework of Li--Liu~\cite{LiLiu2026}---either under the Generalized Riemann Hypothesis $\mathrm{GRH}$ together with Spectral Hypothesis~S or~R, or under $\mathrm{GRH}$ alone via their recent shifted-strip almost-all Hypothesis~R---their weighted residual operator norm bounds imply~(H).
+
+Our main quantitative theorem is the following.
+
+\begin{theorem}\label{th:main}
+Assume Hypothesis~\textup{(H)}. Then all densities $d_{n,i}$ and $s_n$ exist, and replacing $\ge$ by $>$ in the definition of $d_{n,i}$ leaves its value unchanged. Moreover:
+\begin{enumerate}
+\item For every admissible offset $i$, one has $0<d_{n,i}\ll(\log x)^{-2}$ with an absolute implied constant. In particular, on the family $i=jP/x$ ($1\le j<x$), one has $d_{n,i}\asymp(\log x)^{-2}$, where both implied constants are absolute (independent of $n$ and $j$).
+\item For every fixed positive integer $A$, one has $s_n\ll_A(\log x)^{-A}$ as $x\to\infty$.
+\item In the first nontrivial case $P=6$ ($n=2$), we have the explicit bounds
+\[
+ \frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:weights} derives the unweighted density hypothesis~(H) rigorously from the weighted operator norm estimate of Li--Liu~\cite{LiLiu2026}. Section~\ref{sec:law} establishes the exact independent random-series representation of $d_{n,i}$, together with existence, continuity (atomlessness), and strict positivity. Sections~\ref{sec:fixed}--\ref{sec:mod6} then prove parts~(1)--(3) of Theorem~\ref{th:main}, with Section~\ref{sec:mod6} supplying explicit two-sided bounds for $P=6$ certified purely by exact rational arithmetic. Section~\ref{sec:numerics} presents numerical verifications and visualizations based on exact partitions for $N\le 3\times10^7$, exact singular-series sieving for $N\le 1.2\times10^8$, and probabilistic-model sampling. Finally, Appendix~\ref{app:liliu} analyzes the wide-weight decomposition, spectral heatmaps, and zero-counting law of Li--Liu~\cite[Appendix~B]{LiLiu2026} simultaneously across the four benchmark integers $N=30030,\,170100,\,170166,\,170170$.
+
+\section{Deriving Hypothesis~(H) from Weighted Representation Formulas}\label{sec:weights}
+In the conditional framework of Li--Liu~\cite{LiLiu2026}, for a fixed smooth symmetric weight $\phi$ supported in $[1/3,2/3]$, one considers the weighted ordered Goldbach correlation
+\[
+ G_\phi(N)=\frac{1}{N}\sum_{\substack{a+b=N\\(ab,N)=1}}
+       \Lambda(a)\Lambda(b)\phi(a/N)\phi(b/N),
+\]
+and uses the family of odd Dirichlet characters $\mathcal X_N^-=\{\chi\bmod N:\chi(-1)=-1\}$ to decompose it exactly as the difference of a diagonal term and a character second moment, $G_\phi(N)=D_\phi(N)-P_\phi(N)$ (\cite[Lemma~3.1]{LiLiu2026}). For even $N>e^{10}$ satisfying $\mathrm{GRH}(N)$, put $\alpha_N=1/\log N$, $\beta=1/8$, and $\Delta_N=\beta-\alpha_N$. On the strip Hardy space $H_N=H^2(S_N)$ over $S_N=\{s\in\CC:\alpha_N<\operatorname{Re}s<\beta\}$, Li and Liu construct a compact selfadjoint Hilbert--Schmidt residual operator $T_N$ (\cite[Proposition~5.3]{LiLiu2026}) with integral kernel $E_N(s,\bar z)/[(1+s)(1+\bar z)]$, where the arithmetic residual kernel $E_N(s,z)=P_N(s,z)-D_N(s+z)-K_N(s,z)$ depends solely on $N$ and is independent of the weight function. Its associated symmetric spectral function is
+\[
+ X_N(q)=\det\!\Bigl(I-\frac{4q(1-q)}{\delta_N^2}\,T_N^2\Bigr),\qquad
+ \delta_N=\sqrt{\frac{\Sg(N)(\log N)^3}{N}}.
+\]
+Under $\mathrm{GRH}(N)$ and Spectral Hypothesis~S or~R, \cite[Theorem~6.1 and Theorems~1.1--1.2]{LiLiu2026} establish the operator norm bound $\|T_N\|=o(\Sg(N))$ (specifically, $\|T_N\|\le \Sg(N)/(\sqrt{3}\,h(N))$ under Hypothesis~S and $\|T_N\|\le \delta_N$ under Hypothesis~R).
+
+We now prove rigorously that this operator norm estimate suffices to imply our unweighted density hypothesis~(H). Readers who prefer to keep the main argument self-contained may equally take~(H) directly as the premise of Theorem~\ref{th:main}.
+
+\begin{proposition}\label{prop:H}
+Suppose that $\mathrm{GRH}(N)$ holds for all sufficiently large even $N$, and that the strip Hardy-space residual operator $T_N$ of Li--Liu~\cite{LiLiu2026} satisfies $\|T_N\|=o(\Sg(N))$ (which holds automatically under $\mathrm{GRH}$ combined with Spectral Hypothesis~\textup{S} or~\textup{R}). Then the unweighted, unordered Goldbach count $r(N)$ satisfies Hypothesis~\textup{(H)}.
+\end{proposition}
+
+\begin{proof}
+The proof proceeds in four steps: widening the smooth weight to an arbitrary compact subinterval of $(0,1)$ and establishing the residual quadratic-form identity; passing from the weighted ordered correlation to unordered weighted prime-pair counts; bounding endpoint omissions on dyadic intervals; and taking limits followed by dyadic summation.
+
+\paragraph{Step 1: Changing the weight and the residual quadratic-form identity.}
+Fix $0<\eta<1/4$ and choose a real-valued compactly supported smooth function $f\in C_c^\infty(0,1)$ satisfying $0\le f\le1$, symmetry $f(1-u)=f(u)$, and $f\equiv1$ on $[\eta,1-\eta]$. Then there exists $\delta\in(0,\eta)$ such that $\operatorname{supp}(f)\subset[\delta,1-\delta]$. Put $\Phi_f(u)=u^{1/2}f(u)$ and $c_f=\int_0^1 f(u)^2\,\dd u$.
+
+We first verify that the three Mellin-integral identities of Li--Liu~\cite[Section~7.1]{LiLiu2026} remain valid for $f$. Since $f(a/N)f(b/N)$ vanishes outside $0<a,b<N$, orthogonality of odd characters modulo $N$ still isolates precisely the diagonal $a=b$ and the Goldbach locus $a+b=N$, so $G_f(N)=D_f(N)-P_f(N)$ holds unchanged. Viewing the Mellin transform $\widetilde\Phi_f(\sigma+it)=\int_{-\infty}^\infty e^{\sigma y}\Phi_f(e^y)e^{ity}\,\dd y$ as the Fourier transform of a compactly supported smooth function, six integrations by parts yield the uniform decay $\widetilde\Phi_f(\sigma+it)\ll_{f,I}(1+|t|)^{-6}$ on any compact real interval $I$ (matching~\cite[(7.1)]{LiLiu2026}). Under $\mathrm{GRH}(N)$, shifting the character contour left to $0<\sigma\le1/9$ (\cite[Lemma~7.1]{LiLiu2026}) and inverting the diagonal integral term-by-term (\cite[(7.5)]{LiLiu2026}) therefore carry over verbatim to $f$.
+
+Next we verify the pole-cancellation and integer-sampling conditions for the continuous model integral. Following~\cite[(7.4)]{LiLiu2026}, define the convolutions
+\[
+ C_f(y)=\int_0^\infty f(u)f(u+y)\,\dd u,\qquad
+ J_f(y)=\int_0^y f(u)f(y-u)\,\dd u,\qquad
+ H_f(y)=2C_f(y)-J_f(y).
+\]
+From $\operatorname{supp}(f)\subset[\delta,1-\delta]$ it follows immediately that:
+\begin{itemize}
+\item for every integer $k\ge1$, $u\in\operatorname{supp}(f)$ implies $u+k>1$, so $f(u)f(u+k)\equiv0$ and $C_f(k)=0$;
+\item for every integer $k\ge2$, $u\in\operatorname{supp}(f)$ implies $k-u>1$, so $f(u)f(k-u)\equiv0$ and $J_f(k)=0$;
+\item for $k=1$, symmetry $f(1-u)=f(u)$ yields $J_f(1)=\int_0^1 f(u)^2\,\dd u=c_f$, hence $H_f(1)=-c_f$ and $H_f(k)=0$ for all integers $k\ge2$, matching~\cite[(7.11)]{LiLiu2026}.
+\end{itemize}
+Setting $a_f=\int_0^1 f(u)\,\dd u$, Tonelli's theorem for nonnegative functions together with the substitutions $v=u+y$ (mapping $(0,\infty)^2$ onto $0<u<v$, half the first quadrant by symmetry) and $v=y-u$ (mapping $0<u<y$ onto $u,v>0$) yields
+\[
+ \int_0^\infty C_f(y)\,\dd y=\iint_{0<u<v}f(u)f(v)\,\dd u\,\dd v=\frac{a_f^2}{2},\qquad
+ \int_0^\infty J_f(y)\,\dd y=\iint_{u,v>0}f(u)f(v)\,\dd u\,\dd v=a_f^2.
+\]
+Hence $\widetilde H_f(1)=\int_0^\infty (2C_f(y)-J_f(y))\,\dd y=0$, verifying the pole-cancellation identity~\cite[(7.10)]{LiLiu2026}. Moreover, $H_f$ is smooth and compactly supported on $[0,\infty)$; in the logarithmic variable $y=e^x$, the function $e^{\sigma x}H_f(e^x)$ decays exponentially as $x\to-\infty$ and vanishes for all sufficiently large $x$, so six integrations by parts give $\widetilde H_f(\sigma+it)\ll_{f,I}(1+|t|)^{-6}$ (matching~\cite[(7.9)]{LiLiu2026}). Consequently, the product of the density series $S_N(w)=\sum_{k\ge1}\Sg(kN)k^{-w}$ and $\widetilde H_f(w)$ has a removable singularity at $w=1$; shifting the contour to $\operatorname{Re}w=3/2$ and inverting term-by-term (\cite[(7.12)]{LiLiu2026}) produces $I_N(\Phi_f)=\sum_{k\ge1}\Sg(kN)H_f(k)=-c_f\Sg(N)$. Combining the character, diagonal, and model pieces gives the exact residual identity $c_f\Sg(N)-G_f(N)=r_{N,f}^{\mathrm{res}}$ (\cite[(7.14)]{LiLiu2026}).
+
+Finally, we bound the Hardy-space testing vector. Following~\cite[Section~7.2]{LiLiu2026}, define the bounded linear functional on $H_N$ by
+\[
+ \ell_{N,f}(h)=\frac{1}{2\pi i}\int_{(\sigma)} N^s\widetilde\Phi_f(s)(1+s)h(s)\,\dd s\qquad(\alpha_N<\sigma<\beta),
+\]
+and set $V_f(u)=\Phi_f(u)-u\Phi_f'(u)$. Since $\operatorname{supp}(V_f)\subset[\delta,1-\delta]$ is compactly contained in $(0,1)$, the Fourier--Laplace isometry of~\cite[Proposition~7.4, (7.15)]{LiLiu2026} yields a uniform norm bound for the Riesz vector $v_{N,f}\in H_N$ of $\ell_{N,f}$:
+\[
+ \|v_{N,f}\|_{H_N}^2
+ =\frac{1}{2\pi}\int_0^\infty \frac{(Nu)^{2\alpha_N}|V_f(u)|^2}{1+(Nu)^{-2\Delta_N}}\,\frac{\dd u}{u}
+ \le \frac{e^2}{2\pi}\int_\delta^{1-\delta}|V_f(u)|^2\,\frac{\dd u}{u}
+ =O_f(1),
+\]
+using $(Nu)^{2\alpha_N}=e^2 u^{2/\log N}\le e^2$ on $0<u<1$ and the lower bound $1$ for the denominator. Since $T_N$ is independent of the weight, \cite[Theorem~7.1, (7.17)--(7.18)]{LiLiu2026} applies directly to $f$; by Cauchy--Schwarz and the assumption $\|T_N\|=o(\Sg(N))$,
+\begin{equation}
+ |G_f(N)-c_f\Sg(N)|=|\langle T_N v_{N,f},v_{N,f}\rangle|
+ \le \|v_{N,f}\|_{H_N}^2\|T_N\|\ll_f \|T_N\|=o_f(\Sg(N)).
+ \label{eq:Gf_asymp}
+\end{equation}
+This argument is the general-$N$ analogue of the weight-change method carried out at $N=30030$ in~\cite[Appendix~B.4, Proposition~B.4]{LiLiu2026}.
+
+\paragraph{Step 2: Passing from $G_f(N)$ to the unordered weighted count $r_f(N)$.}
+Define the unordered weighted prime-pair count
+\[
+ r_f(N)=\sum_{\substack{p\le q\\p+q=N}}f(p/N)^2,
+\]
+where symmetry of $f$ ensures $f(p/N)f(q/N)=f(p/N)^2$ whenever $p+q=N$. We analyze $N G_f(N)=\sum_{a+b=N,\,(ab,N)=1}\Lambda(a)\Lambda(b)f(a/N)f(b/N)$ in three parts:
+\begin{enumerate}
+\item \emph{Proper prime powers:} There are at most $O(\sqrt{N}\log N)$ proper prime powers $p^k$ ($k\ge2$) below $N$. Fixing $a$ (or $b$) to be a proper prime power uniquely determines the other summand, and each summand has weight $\Lambda(a)\Lambda(b)f(a/N)f(b/N)\le\log^2 N$; hence all terms involving proper prime powers contribute at most $O(\sqrt{N}\log^3 N)$ to $N G_f(N)$.
+\item \emph{Coprimality and diagonal terms:} If a prime pair $(p,q)$ with $p+q=N$ fails to satisfy $(pq,N)=1$, then $p\mid N$, hence $p\mid q$, forcing $p=q=N/2$. This single possible diagonal pair, together with dividing ordered pairs by $2$ to obtain unordered counts, changes $N G_f(N)$ by at most $O(\log^2 N)$.
+\item \emph{Logarithmic weight replacement:} For any prime pair $p+q=N$ in $\operatorname{supp}(f)\subset[\delta,1-\delta]$, we have $\delta N\le p,q\le (1-\delta)N$, whence $\log p=\log N+O_f(1)$, $\log q=\log N+O_f(1)$, and therefore $\log p\,\log q=(1+O_f(1/\log N))\log^2 N$.
+\end{enumerate}
+Combining these three estimates gives
+\[
+ N G_f(N)=2\log^2 N\bigl(1+O_f(1/\log N)\bigr)\,r_f(N)+O(\sqrt{N}\log^3 N).
+\]
+Dividing both sides by $N\Sg(N)=2(\log^2 N)F(N)$ and using~\eqref{eq:Gf_asymp} together with $\Sg(N)\ge 2C_2>0$, we obtain
+\begin{equation}
+ \frac{r_f(N)}{F(N)}=\frac{G_f(N)}{\Sg(N)}\bigl(1+O_f(1/\log N)\bigr)+O_f\!\left(\frac{\log^3 N}{\sqrt{N}}\right)
+ =c_f+o_f(1)\qquad(N\to\infty).
+ \label{eq:rf_asymp}
+\end{equation}
+
+\paragraph{Step 3: Controlling endpoint omissions on dyadic intervals.}
+Since $0\le f\le1$, we have $r_f(N)\le r(N)$, and any unordered prime pair $p\le q$ making a nonzero contribution to $r(N)-r_f(N)$ must satisfy $p<\eta N$ (as $f\equiv1$ on $[\eta,1-\eta]$). Across a dyadic interval $X/2<N\le X$, each such pair satisfies $p<\eta X$ and $q\le X$ and determines its sum $N=p+q$ uniquely; hence
+\[
+ \sum_{\substack{X/2<N\le X\\2\mid N}}\bigl(r(N)-r_f(N)\bigr)\le \pi(\eta X)\pi(X).
+\]
+For fixed $\eta\in(0,1/4)$, the prime number theorem~\cite{IwaniecKowalski2004} furnishes a threshold $X_0(\eta)$ and an absolute constant $C_1>0$ such that $\pi(\eta X)\pi(X)\le C_1\eta X^2/\log^2 X$ for all $X\ge X_0(\eta)$. On the other hand, $F(N)\ge c_0 X/\log^2 X$ throughout $(X/2,X]$ for an absolute constant $c_0>0$. By Markov's inequality, for every $\varepsilon>0$ and $X\ge X_0(\eta)$,
+\begin{equation}
+ \#\Bigl\{N\in(X/2,X]\cap2\ZZ:\frac{r(N)-r_f(N)}{F(N)}>\frac{\varepsilon}{2}\Bigr\}
+ \le \frac{2C_1}{c_0}\frac{\eta X}{\varepsilon}.
+ \label{eq:dyadic_tail}
+\end{equation}
+
+\paragraph{Step 4: Passing to limits and dyadic summation.}
+Given $\varepsilon>0$, choose $\eta\in(0,\min\{\frac{1}{4},\frac{\varepsilon}{8}\})$ and fix the corresponding smooth weight $f$. Since $f\equiv1$ on $[\eta,1-\eta]$ and $0\le f\le1$, we have $1-2\eta\le c_f\le1$, so $1-c_f\le 2\eta<\varepsilon/4$. By~\eqref{eq:rf_asymp}, there exists $N_1(f,\varepsilon)$ such that $|r_f(N)/F(N)-c_f|<\varepsilon/4$ for all even $N\ge N_1$. By the triangle inequality, for all even $N\ge N_1$,
+\[
+ \Bigl|\frac{r(N)}{F(N)}-1\Bigr|
+ \le \frac{r(N)-r_f(N)}{F(N)}+\Bigl|\frac{r_f(N)}{F(N)}-c_f\Bigr|+(1-c_f)
+ < \frac{r(N)-r_f(N)}{F(N)}+\frac{\varepsilon}{2}.
+\]
+Thus, for $X\ge\max\{X_0(\eta),2N_1(f,\varepsilon)\}$, every even $N\in(X/2,X]$ satisfying $|r(N)/F(N)-1|>\varepsilon$ must satisfy $(r(N)-r_f(N))/F(N)>\varepsilon/2$. By~\eqref{eq:dyadic_tail}, the upper limit as $X\to\infty$ of the proportion of exceptional even integers in $(X/2,X]$ is at most $\frac{4C_1}{c_0}\frac{\eta}{\varepsilon}$. Since the left-hand side is independent of $\eta$, letting $\eta\downarrow0$ shows that the exceptional proportion on $(X/2,X]$ tends to $0$ as $X\to\infty$. Partitioning $[2,X]$ into dyadic intervals $(X/2^{m+1},X/2^m]$ and summing geometrically concludes that the exceptional set has natural density zero among positive even integers, proving~(H).
+\end{proof}
+
+\begin{remark}
+Steps~2--4 above require the weighted asymptotic~\eqref{eq:Gf_asymp} only outside a zero-density exceptional set of even integers, and therefore apply equally to the \emph{shifted-strip} refinement announced in Li--Liu's recent lecture slides~\cite{LiLiu2026}: keeping the same residual kernel $E_N$ and threshold $\delta_N$, moving the Hardy strip boundaries for large even $N$ to
+\[
+ \alpha_N=\frac{1}{4}-2c(N),\qquad
+ \beta_N=\frac{1}{4}-c(N),\qquad
+ c(N)=\frac{7\log\log N}{16\log N},
+\]
+yields an almost-all version of Hypothesis~R, $\#\{N\le X:2\mid N,\,\|T_{N;\alpha_N,\beta_N}\|>\delta_N\}=o(X)$, \emph{under Dirichlet $\mathrm{GRH}$ alone} (without assuming pointwise Hypothesis~S or~R). On this shifted strip, any interior contour $\sigma\in(\alpha_N,\beta_N)\subset(0,1/4)$ still lies inside the absolute convergence domain $0<\sigma<1/2$ of the Beta--Mellin identities and the regularity domain of $E_N$, so the residual quadratic-form identity of Step~1 remains valid; meanwhile, by the Fourier--Laplace norm identity~\cite[(7.15)]{LiLiu2026} and $2\alpha_N=\frac{1}{2}-\frac{7\log\log N}{4\log N}$,
+\[
+ \|v_{N,f}\|_{H^2(S_{N;\alpha_N,\beta_N})}^2
+ \le \frac{N^{2\alpha_N}}{2\pi}\int_\delta^{1-\delta}|V_f(u)|^2\,\frac{\dd u}{u}
+ \ll_f N^{1/2}(\log N)^{-7/4}.
+\]
+Multiplying by $\|T_{N;\alpha_N,\beta_N}\|\le\delta_N=\Sg(N)^{1/2}N^{-1/2}(\log N)^{3/2}$ cancels $N^{\pm1/2}$ identically, yielding $|G_f(N)-c_f\Sg(N)|\ll_f \Sg(N)^{1/2}(\log N)^{-1/4}=o_f(\Sg(N))$ on a full-density set of even $N$; Steps~2--4 then immediately deduce Hypothesis~(H) under $\mathrm{GRH}$ alone. For context, (H) also follows conditionally from the $L$-function Ratios Conjecture via the pointwise asymptotic of Gou--Wang--Xu~\cite{GouWangXu2026}, and classically via $L^2$ minor-arc circle-method bounds (cf.~\cite{PanPan1981}). Keeping~(H) explicit in Theorem~\ref{th:main} cleanly decouples our probabilistic and arithmetic proofs from the choice of analytic input, while Proposition~\ref{prop:H} and this remark show how~(H) emerges directly within Li--Liu's Hardy-space spectral framework.
+\end{remark}
+
+\section{Exact Probabilistic Representation of Exception Densities}\label{sec:law}
+In this section we derive the exact independent random-series representation of $d_{n,i}$ and establish existence, continuity, and strict positivity of the densities in Theorem~\ref{th:main}. Throughout, $p$ and $q$ denote primes. Set
+\[
+ w_q=\log\frac{q-1}{q-2},\qquad
+ D_i=\sum_{\substack{2<p\le x\\p\nmid i}}w_p,\qquad
+ \mathcal Q_i=\{q>x:q\nmid i\}.
+\]
+Since $P$ is squarefree and an admissible offset $i$ is an even integer with $0<i<P$, there is at least one odd prime $p\le x$ not dividing $i$; since $w_p$ is strictly decreasing, $D_i\ge w_x>0$. Let $\{\xi_q\}_{q\in\mathcal Q_i}$ be independent random variables taking values $1,-1,0$ with probabilities $1/q$, $1/q$, and $1-2/q$, respectively.
+
+\begin{proposition}\label{prop:law}
+Under Hypothesis~\textup{(H)}, for every $n\ge2$ and every admissible offset $i$, the densities $d_{n,i}$ and $s_n$ exist, the tie set $\{k\ge1:r(Pk+i)=r(Pk)\}$ has natural density zero, and
+\begin{equation}
+ d_{n,i}=\PP\!\left(\sum_{q\in\mathcal Q_i}w_q\xi_q>D_i\right).
+ \label{eq:law}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider first the logarithmic singular-series difference $\log\Sg(Pk+i)-\log\Sg(Pk)$. Every small odd prime $2<p\le x$ divides $Pk$, while $p\mid(Pk+i)$ if and only if $p\mid i$; thus the net small-prime contribution is exactly $-D_i$. For a large prime $q>x$, we have $q\nmid P$: if $q\mid i$, then $q$ divides $Pk+i$ if and only if $q\mid Pk$, so its contributions cancel identically; whereas for each $q\in\mathcal Q_i$, the two distinct residue classes $k\equiv -iP^{-1}\pmod q$ and $k\equiv 0\pmod q$ contribute $+w_q$ and $-w_q$, respectively, and all other residue classes contribute $0$.
+
+By the Chinese Remainder Theorem (CRT), the joint natural density of the residue classes modulo any finite subset of $\mathcal Q_i$ coincides with the joint distribution of the independent random variables $\{\xi_q\}$. Put $B_y=\sum_{q>y}w_q/q$; since $w_q\le 1/(q-2)$, we have $B_y\to0$ as $y\to\infty$. Write the tail over primes $q>y$ in the deterministic log-ratio; for $1\le k\le K$, any prime dividing $Pk+i$ or $Pk$ satisfies $q\le PK+i$, so the average absolute value of this deterministic tail over $1\le k\le K$ is at most
+\[
+ \frac{1}{K}\sum_{\substack{q\in\mathcal Q_i\\y<q\le PK+i}}w_q
+ \cdot\#\{k\le K:q\mid(Pk+i)\text{ or }q\mid k\}
+ \le 2B_y+\frac{2}{K}\sum_{q\le PK+i}w_q=2B_y+o_P(1).
+\]
+In the probabilistic model, the expected absolute value of the tail is likewise at most $2B_y$, so the random series $\sum_{q\in\mathcal Q_i}w_q\xi_q$ converges absolutely almost surely. Truncating both tails via Markov's inequality, letting $K\to\infty$ first and then $y\to\infty$, shows that the empirical distribution of $\log(\Sg(Pk+i)/\Sg(Pk))$ converges weakly to the distribution of $\sum_{q\in\mathcal Q_i}w_q\xi_q - D_i$.
+
+We next show that this limiting distribution is atomless (its cumulative distribution function is everywhere continuous). Write each $\xi_q=\eta_q\epsilon_q$, where all variables are mutually independent, $\eta_q\in\{0,1\}$ takes value $1$ with probability $2/q$, and $\epsilon_q\in\{-1,1\}$ is a symmetric Rademacher sign taking $\pm1$ with probability $1/2$ each. Since $\sum_{q\in\mathcal Q_i}2/q=\infty$~\cite{IwaniecKowalski2004}, the second Borel--Cantelli lemma~\cite{Billingsley1999} implies that $\eta_q=1$ for infinitely many $q\in\mathcal Q_i$ almost surely. Fix any integer $m\ge1$, and condition on the sequence $\{\eta_q\}$ (on the full-measure event that infinitely many $\eta_q=1$) together with all signs $\epsilon_q$ except those of the first $m$ active primes with $\eta_q=1$. Since every weight satisfies $w_q>0$, any two subsets of these $m$ indices assigned $+1$ that yield the same total sum cannot be comparable by inclusion, and thus form an antichain in the Boolean lattice. By Sperner's theorem~\cite{Sperner1928}, at most $\binom{m}{\lfloor m/2\rfloor}$ such subsets exist, so the conditional probability of hitting any fixed real number is at most $2^{-m}\binom{m}{\lfloor m/2\rfloor}\to0$ as $m\to\infty$. Hence the limiting law has no atoms; in particular, the point mass at the threshold $D_i$ is zero.
+
+Finally, we pass from the singular series $\Sg$ to the partition count $r$. For fixed $P$, the arithmetic progression $\{Pk+i\}_{k\ge1}$ has positive density in $2\ZZ_{\ge1}$, so the zero-density exceptional set of~(H) remains of density zero along this progression. Since the smooth main-factor ratio $\bigl((Pk+i)/\log^2(Pk+i)\bigr)\big/\bigl(Pk/\log^2(Pk)\bigr)\to1$ as $k\to\infty$, Hypothesis~(H) implies that for every $\delta>0$, outside a set of $k$ of density zero,
+\[
+ \Bigl|\log\frac{r(Pk+i)}{r(Pk)}-\log\frac{\Sg(Pk+i)}{\Sg(Pk)}\Bigr|<\delta
+\]
+for all sufficiently large $k$. Whenever $\log(\Sg(Pk+i)/\Sg(Pk))$ lies outside $[-\delta,\delta]$, the two log-ratios therefore have the same sign. Using continuity at the threshold and letting $\delta\downarrow0$ yields~\eqref{eq:law}, and simultaneously proves that $\{k\ge1:r(Pk+i)=r(Pk)\}$ has density zero, so replacing $\ge$ by $>$ leaves $d_{n,i}$ unaltered. For the whole-block strict-maximum density $s_n$, because there are only finitely many admissible offsets $i$ in each block, joint truncation over a common finite set of primes via CRT gives weak convergence of the joint vector of log-ratios; the boundary of the strict-maximum region lies in a finite union of coordinate threshold hyperplanes, which carries zero probability mass, so $s_n$ also exists.
+\end{proof}
+
+\begin{corollary}\label{cor:pos}
+Let $W_y=\sum_{q\in\mathcal Q_i,\,q\le y}w_q\xi_q$. Under Hypothesis~\textup{(H)}, for every $h>0$,
+\[
+ \PP(W_y>D_i+h)-\frac{2B_y}{h}\le d_{n,i}\le \PP(W_y>D_i-h)+\frac{2B_y}{h},
+\]
+and both bounds converge to $d_{n,i}$ as $h\downarrow0$ and $B_y/h\to0$. Moreover, $d_{n,i}>0$ for every admissible offset $i$.
+\end{corollary}
+
+\begin{proof}
+The two-sided inequality follows immediately from applying Markov's inequality to the tail $\sum_{q>y}w_q\xi_q$ in~\eqref{eq:law}, and convergence of the bounds follows from atomlessness of the limit distribution. For strict positivity, since $\sum_{q\in\mathcal Q_i}w_q=\infty$, we may pick a finite subset of $\mathcal Q_i$ whose weight sum strictly exceeds $D_i$. The event that $\xi_q=1$ on this finite set has positive probability, while the remaining tail is independent and symmetric, hence nonnegative with probability at least $1/2$. Thus $d_{n,i}>0$.
+\end{proof}
+
+\section{Sharp Uniform Order of Magnitude for Fixed Offsets}\label{sec:fixed}
+We now prove part~(1) of Theorem~\ref{th:main}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}(1)]
+For each prime $q>x$, set the normalized weight $u_q=w_q/w_x$, and let $\{I_q\}_{q>x}$ be independent $\mathrm{Bernoulli}(1/q)$ random variables. Dropping all negative terms in~\eqref{eq:law}, using $D_i\ge w_x$, and restoring any primes $q>x$ dividing $i$, we obtain a uniform upper bound independent of $i$:
+\[
+ d_{n,i}\le\PP(Z\ge1),\qquad Z=\sum_{q>x}u_q I_q,\qquad 0<u_q<1,\qquad \EE Z\ll \frac{1}{\log x}.
+\]
+Here the expectation estimate follows from $u_q\ll x/q$ and $\sum_{q>z}q^{-2}\ll(z\log z)^{-1}$ (obtained by dyadic decomposition of $(z,\infty)$ and Chebyshev's bound $\pi(t)\ll t/\log t$). We bound $\PP(Z\ge1)$ by splitting into two cases according to whether any active summand has weight exceeding $1/2$.
+
+\paragraph{Case 1: Every nonzero summand satisfies $u_q\le 1/2$.}
+If $Z\ge1$ and $u_q\le 1/2$ for every $q$ with $I_q=1$, then $\sum_{q>x}u_q^2 I_q\le Z/2$, whence
+\[
+ 2\sum_{x<q<r}u_qu_r I_q I_r = Z^2-\sum_{q>x}u_q^2 I_q \ge Z^2-\frac{Z}{2}\ge\frac{1}{2}.
+\]
+The expectation of the left-hand side is at most $(\EE Z)^2\ll(\log x)^{-2}$, so Markov's inequality bounds the probability of Case~1 by $O((\log x)^{-2})$.
+
+\paragraph{Case 2: At least one nonzero summand satisfies $u_q>1/2$.}
+If a prime $q>x$ satisfies $u_q>1/2$, then $w_q<1/(q-2)$ and $w_x>1/(x-1)$ force $q<3x$. Conditional on $I_q=1$, achieving $Z\ge1$ requires the remaining sum to reach at least $h=1-u_q>0$. We claim that for every $0<h<1$,
+\begin{equation}
+ \PP\!\left(\sum_{r>x,\,r\neq q}u_r I_r\ge h\right)
+ \ll \frac{1+\log(1/h)}{\log x}. \label{eq:small}
+\end{equation}
+Indeed, split the sum into $r\le 3x/h$ and $r>3x/h$. The probability that at least one prime in $(x,3x/h]$ has $I_r=1$ is at most $\sum_{x<r\le 3x/h}1/r$, which by decomposing into $O(1+\log(1/h))$ dyadic intervals is $O((1+\log(1/h))/\log x)$. For the second range, the total expectation satisfies $\sum_{r>3x/h}u_r/r\ll x\sum_{r>3x/h}r^{-2}\ll h/\log x$, so Markov's inequality bounds the probability of reaching $h$ by $O(1/\log x)$. Combining both ranges proves~\eqref{eq:small}.
+
+On the other hand, since $-\frac{\dd}{\dd t}\log\frac{t-1}{t-2}=\frac{1}{(t-1)(t-2)}$, the mean value theorem gives $1-u_q\gg (q-x)/x$ for all $x<q<3x$. Multiplying~\eqref{eq:small} by $\PP(I_q=1)=1/q$ and summing over $x<q<3x$, it suffices to show
+\begin{equation}
+ \sum_{x<q<3x}\frac{1}{q}\Bigl(1+\max\bigl\{0,\log\bigl(x/(q-x)\bigr)\bigr\}\Bigr)
+ \ll \frac{1}{\log x}. \label{eq:near}
+\end{equation}
+To prove~\eqref{eq:near}, note that for any $1\le H\le x$, every prime $q\in(x,x+H]$ divides the binomial coefficient $\binom{x+\lfloor H\rfloor}{\lfloor H\rfloor}$; applying $\binom{a}{b}\le (ea/b)^b$ and taking logarithms gives
+\[
+ \#\{x<q\le x+H\}\ll \frac{H\bigl(1+\log(x/H)\bigr)}{\log x}.
+\]
+Applying this bound on each dyadic subinterval $2^{-j-1}x<q-x\le 2^{-j}x$ ($j\ge0$) yields a contribution of $O(2^{-j}(j+1)^2/\log x)$ to~\eqref{eq:near}, while $[2x,3x)$ contributes $O(1/\log x)$ directly from $\pi(3x)\ll x/\log x$. Summing over $j\ge0$ proves~\eqref{eq:near}. By the union bound together with~\eqref{eq:small} and~\eqref{eq:near}, Case~2 also occurs with probability $O((\log x)^{-2})$. Combining both cases gives the uniform upper bound $d_{n,i}\ll(\log x)^{-2}$ with an absolute implied constant.
+
+\paragraph{Matching lower bound on the family $i=jP/x$.}
+When $i=jP/x$ ($1\le j<x$), every odd prime $p<x$ divides $i$, whereas no prime $q>x$ divides $i$; hence $D_i=w_x$ and $\mathcal Q_i=\{q>x\}$, so all offsets in this family share the same density $d_{n,i}$. Set $\mathcal J=(x,3x/2]$; by the prime number theorem, $H=\sum_{q\in\mathcal J}1/q\asymp 1/\log x$. The probability that exactly two primes in $\mathcal J$ take $\xi_q=1$ is
+\[
+ \prod_{q\in\mathcal J}\Bigl(1-\frac{1}{q}\Bigr)\cdot
+ \sum_{\substack{q<r\\q,r\in\mathcal J}}\frac{1}{(q-1)(r-1)}\asymp H^2,
+\]
+since $\prod_{q\in\mathcal J}(1-1/q)=1-O(H)$ and $\sum_{q\in\mathcal J}q^{-2}=o(H^2)$. Conditional on which two primes in $\mathcal J$ take $\xi_q=1$, each remaining prime $q\in\mathcal J$ takes $\xi_q=-1$ with conditional probability $1/(q-1)$, while every prime $q\notin\mathcal J$ still takes $\xi_q=-1$ with probability $1/q$. Hence the conditional expectation of the sum of absolute values of all negative terms is $O(B_x)=O(1/(x\log x))$. By Markov's inequality, this negative sum is at most $1/(8x)$ with conditional probability $1-O(1/\log x)$. Meanwhile, the two positive terms in $\mathcal J$ contribute at least $4/(3x)$, while $w_x\le 1/(x-2)$; for all sufficiently large $x$, we have $4/(3x)-1/(8x)>w_x$, whence $d_{n,i}\gg H^2\asymp(\log x)^{-2}$. Combining this with $d_{n,i}>0$ from Corollary~\ref{cor:pos} extends the lower bound to all $n\ge2$.
+\end{proof}
+
+\section{Probability That the Leading Term Remains the Block Maximum}\label{sec:block}
+We now prove part~(2) of Theorem~\ref{th:main}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}(2)]
+Fix a positive integer $A$ and set $t=2A+3$. Consider the offset family $i=jP/x$ ($1\le j<x$), observing that $Pk+jP/x=(P/x)(xk+j)$. If $t$ distinct primes $q$ in $\mathcal J=(x,3x/2]$ simultaneously divide $xk+j$ (that is, $j\equiv -xk\pmod q$ for all such $q$), then relative to the leading entry $Pk$, the shifted entry $Pk+jP/x$ loses only $w_x$ among small primes while gaining at least $2t/(3x)$ in logarithmic singular-series weight.
+
+We use the second-moment method to show that such an offset exists for almost all $k$. Let $m=\#(\mathcal J\cap\text{primes})\asymp x/\log x$. For each $t$-element subset $U$ of primes in $\mathcal J$ and each $1\le j<x$, let $I_{U,j}$ be the indicator of the event that $-xk\equiv j\pmod q$ for all $q\in U$, and set $V=\sum_{|U|=t}\sum_{j=1}^{x-1}I_{U,j}$. Under the finite uniform CRT probability model modulo $\prod_{q\in\mathcal J}q$,
+\[
+ \EE V=(x-1)\sum_{|U|=t}\prod_{q\in U}\frac{1}{q}
+      \asymp_t \frac{x}{(\log x)^t}.
+\]
+Examine the covariance of any two indicators $I_{U_1,j_1}$ and $I_{U_2,j_2}$: if $U_1\cap U_2=\emptyset$, they are independent and have zero covariance; if $|U_1\cap U_2|=h\ge1$ and $j_1\neq j_2$, then since $1\le j_1,j_2<x<q$ for every $q\in U_1\cap U_2$, the two congruences modulo $q$ are incompatible, so $I_{U_1,j_1}I_{U_2,j_2}=0$ and the covariance is nonpositive; finally, if $|U_1\cap U_2|=h\ge1$ and $j_1=j_2$, then both indicators equal $1$ with probability at most $x^{-(2t-h)}$, and there are $O_t(xm^{2t-h})$ such ordered triples $(U_1,U_2,j_1)$. By Chebyshev's inequality,
+\[
+ \operatorname{Var}V\ll_t x\sum_{h=1}^t\Bigl(\frac{m}{x}\Bigr)^{2t-h}
+        \ll_t \frac{x}{(\log x)^t},\qquad
+ \PP(V=0)\le\frac{\operatorname{Var}V}{(\EE V)^2}\ll_t \frac{(\log x)^t}{x}.
+\]
+
+On the other hand, denote the normalized large-prime gain of the leading term $Pk$ by $T(k)=\sum_{q>x}u_q\one_{q\mid k}$. In natural density, any finite collection of divisibility indicators $\{\one_{q\mid k}\}_{q>x}$ is jointly independent, and $\sum_{q>x}u_q/q\ll 1/\log x$. In the corresponding infinite independent model, replace $\one_{q\mid k}$ by independent $\mathrm{Bernoulli}(1/q)$ variables $I_q$, set $T=\sum_{q>x}u_q I_q$, and consider the ordered sum $\sum\prod_{r=1}^A u_{q_r}I_{q_r}$ over all $A$-tuples of distinct primes $q_1,\ldots,q_A>x$. Because $0<u_q<1$, selecting each prime removes at most $1$ from the remaining weight sum; whenever $T\ge A$, this ordered sum is therefore at least $T(T-1)\cdots(T-A+1)\ge A!$. Its expectation is at most $(\EE T)^A$, so Markov's inequality yields $\PP(T\ge A)\ll_A(\log x)^{-A}$. This bound transfers to the upper natural density of the deterministic set: finite-truncation joint distributions are exact by CRT, the $L^1$ tail bound of Section~\ref{sec:law} gives weak convergence of the empirical distribution of $T(k)$ to the law of $T$, and the Portmanteau theorem~\cite{Billingsley1999} for the closed set $[A,\infty)$ yields $\overline{\dd}\{k\ge1:T(k)\ge A\}\ll_A(\log x)^{-A}$.
+
+Whenever both $V>0$ and $T(k)<A$ hold, there exists $1\le j<x$ for which $\log\Sg(Pk+jP/x)-\log\Sg(Pk)\ge 2t/(3x)-(A+1)w_x$. Since $t=2A+3$ and $w_x\sim 1/x$, this lower bound is strictly positive for sufficiently large $x$ and independent of $k$. By Hypothesis~(H) (and the convergence of the smooth main-factor ratio to $1$), a strict reversal $r(Pk+jP/x)>r(Pk)$ occurs outside a set of $k$ of natural density zero. Therefore
+\[
+ s_n\le \PP(V=0)+\overline{\dd}\{k\ge1:T(k)\ge A\}
+ \ll_A (\log x)^{-A}+\frac{(\log x)^{2A+3}}{x}.
+\]
+As $x\to\infty$, the second term is absorbed into the first, giving $s_n\ll_A(\log x)^{-A}$.
+\end{proof}
+
+\section{Explicit Bounds for the Modulo-Six Case and Rational Verification}\label{sec:mod6}
+We now prove part~(3) of Theorem~\ref{th:main}, obtaining two-sided bounds certified solely by exact rational arithmetic.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}(3)]
+For $P=6$ ($n=2$, $x=3$), both admissible offsets $i=2$ and $i=4$ have $D_i=\log 2$ and $\mathcal Q_i=\{q\ge5\}$, so~\eqref{eq:law} immediately yields $d_{2,2}=d_{2,4}$. As an elementary benchmark, if $\xi_q=+1$ for the five primes $q\in\{5,7,11,13,17\}$, then the local product equals $\frac{4}{3}\cdot\frac{6}{5}\cdot\frac{10}{9}\cdot\frac{12}{11}\cdot\frac{16}{15}=\frac{1024}{495}>2$; since the remaining tail is independent and symmetric (hence nonnegative with probability at least $1/2$), this single event already yields $d_{2,2}\ge 1/170170$.
+
+To tighten both upper and lower bounds simultaneously, set $a_q=(q-1)/(q-2)$ and split $\sum_{q\ge5}w_q\xi_q$ into the first nine primes ($5\le q\le31$) plus the tail $U=\sum_{q>31}w_q\xi_q$. Choosing $b=96$ and the cutoff $Y=401$, independence, symmetry, and Fatou's lemma applied to finite products yield the exponential moment (MGF) bound
+\[
+ \EE e^{bU}=\EE e^{-bU}
+ \le\prod_{q>31}\left(1+\frac{a_q^b+a_q^{-b}-2}{q}\right)<4.
+\]
+The constant $4$ is certified purely in exact rational arithmetic: the finite product over $31<q\le Y$ is evaluated exactly as a rational number, while for $q>Y$, applying $\log(1+t)\le t$, $w_q\le 1/(q-2)$, and $2(\cosh t-1)\le t^2\cosh t$ bounds the logarithm of the tail product by
+\[
+ b^2\cosh\!\left(\frac{b}{Y-2}\right)\sum_{m>Y}(m-2)^{-3}
+ \le \frac{z^2/2}{1-z^2/2}=v,\qquad z=\frac{b}{Y-2},
+\]
+using the integral comparison $\sum_{m>Y}(m-2)^{-3}\le \frac{1}{2(Y-2)^2}$ and $\cosh z\le (1-z^2/2)^{-1}$ for $|z|<1$. Multiplying the finite rational product by $e^v\le 1/(1-v)$ verifies rigorously in $\mathbb{Q}$ that the product is strictly less than $4$.
+
+For each of the $3^9=19683$ states $\sigma=(\xi_q)_{5\le q\le31}\in\{-1,0,1\}^9$, define
+\[
+ R=\frac{1}{2}\prod_{5\le q\le31}a_q^{\xi_q},\qquad
+ e(R)=\min\bigl\{\tfrac{1}{2},\,4\min(R,R^{-1})^{96}\bigr\}.
+\]
+Given $\sigma$, the reversal event $\sum_{q\ge5}w_q\xi_q>\log 2$ is equivalent to $U>-\log R$. Combining symmetry and continuity of $U$ with the bound $\EE e^{\pm 96 U}<4$ via Markov's inequality, the conditional reversal probability lies in $[0,\,e(R)]$ when $R<1$, in $[1-e(R),\,1]$ when $R>1$, and equals $1/2$ when $R=1$. Summing these conditional intervals over all $19683$ states weighted by their exact rational state probabilities $\prod_{\xi_q=0}(q-2)\big/\prod_{5\le q\le31}q$, and rounding each $e(R)$ upward to a multiple of $10^{-10}$ to remain strictly within exact rational arithmetic, yields
+\[
+ \frac{9124621595570491}{334267483550000000000}
+ \le d_{2,2}=d_{2,4}\le
+ \frac{103733499596219}{1152646495000000000}.
+\]
+The simplified bounds $\frac{1}{40000}<d_{2,2}=d_{2,4}<\frac{9}{100000}$ of Theorem~\ref{th:main}(3) follow immediately. Running \texttt{python verify\_mod6.py} from the accompanying repository~\url{https://github.com/Euler2023/goldbach-comet} reproduces this rational verification identically.
+\end{proof}
+
+\begin{remark}
+By the union bound, the natural density $s_2$ of blocks $(6k,6k+2,6k+4)$ in which $r(6k)$ is the strict maximum satisfies $s_2\ge 1-d_{2,2}-d_{2,4}>99.982\%$. Note that these bounds govern the asymptotic limit $K\to\infty$; estimating the actual number of reversals on a finite range $k\le K$ additionally depends on the finite-$K$ error in~(H), as illustrated empirically by Figure~\ref{fig:mod6_conv} in Section~\ref{sec:numerics}.
+\end{remark}
+
+\section{Numerical Experiments and Visualizations}\label{sec:numerics}
+Following the empirical presentation paradigm of Oliveira e Silva, Herzog, and Pardi~\cite{Oliveira2014} (and the live statistical companion~\cite{GoldbachNet})---juxtaposing exact counts, first-occurrence records, and normalized theoretical predictions---we systematically test each quantitative conclusion of Theorem~\ref{th:main}.
+
+Our numerical computations consist of three components: (1)~an exact, rounding-free number-theoretic transform (NTT) modulo $2281701377=17\cdot 2^{27}+1$ computing exact unordered Goldbach counts $r(N)$ for all even $N\le 3\times10^7$ (cross-checked against brute-force enumeration up to $N=10^4$, reproducing $r(100)=6$ and $r(30030)=905$); (2)~a prime sieve computing exact logarithmic singular series $\log\Sg(N)$ for all even $N\le 1.2\times10^8$; and (3)~exact geometric-skip sampling of the CRT independent random-series model~\eqref{eq:law} (prime cutoff $Q_{\max}=2\times10^7$, with exact boundary ties split symmetrically by $1/2$), evaluating $d_{n,P/x}$ up to $x=p_{9593}=100003$ and the sub-family block upper bound $s_n^{(1)}\ge s_n$ up to $n=200$ ($x=1223$). All source code, datasets, plotting scripts, and an interactive browser calculator are publicly archived at \url{https://github.com/Euler2023/goldbach-comet} (including \path{compute_numerics.cpp}, \path{plot_figures.py}, \path{data/}, and \path{code_artifact.html}, which evaluates Li--Liu's exact odd-character formula in real time via CRT-FFT).
+
+\subsection{Dyadic Convergence of Hypothesis~(H) and Local Comet Structure}
+Figure~\ref{fig:hyp_h}(a) displays the root-mean-square (RMS) relative error of $r(N)$ on dyadic intervals $(X/2,X]$ ($X=2^{10},\ldots,2^{24}$ and $(2^{24},3\times10^7]$). Because the simplified main term $F(N)=\frac{N}{2\log^2 N}\Sg(N)$ omits the secondary asymptotic terms of the logarithmic integral
+\[
+ F_{\mathrm{Li}}(N)=\frac{1}{2}\Sg(N)\int_2^{N-2}\frac{\dd t}{\log t\,\log(N-t)}
+ =\frac{N}{2\log^2 N}\Sg(N)\Bigl(1+\frac{2}{\log N}+\frac{6}{\log^2 N}+\cdots\Bigr),
+\]
+the relative discrepancy $r(N)/F(N)-1$ decays slowly along the leading bias $2/\log X$ (about $13.6\%$ at $3\times10^7$). Measured against $F_{\mathrm{Li}}(N)$, however, the RMS relative error drops cleanly by a power law from $13.7\%$ down to $0.20\%$: on $(2^{24},3\times10^7]$ no even integer deviates by more than $2\%$, and only a fraction $1.4\times10^{-5}$ deviates by more than $1\%$. Crucially, in within-block ratios $r(Pk+i)/r(Pk)$ the shared smooth secondary terms cancel, explaining why empirical reversal statistics already agree closely with the asymptotic singular-series limit at finite scales $N\sim10^5$--$10^7$.
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig1_hyp_h.pdf}
+ \caption{Empirical diagnostics for Hypothesis~(H) and the local modulo-$6$ Goldbach comet. (a)~RMS relative error of $r(N)$ against $F(N)$ and $F_{\mathrm{Li}}(N)$ across dyadic intervals; (b)~local values of $r(N)$ and $F_{\mathrm{Li}}(N)$ near the first genuine modulo-$6$ singular-series reversal $k=28361$ ($N=170166$), where $N+4=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$ realizes the five-prime construction of Section~\ref{sec:mod6} and overtakes the peak branch with $r(170170)=1902>r(170166)=1863$.}
+ \label{fig:hyp_h}
+\end{figure}
+
+Figure~\ref{fig:hyp_h}(b) zooms in on this first genuine modulo-$6$ singular-series reversal $k=28361$ ($N=170166$): across ten consecutive surrounding blocks, the multiples $6k$ consistently form the upper peak branch, save for the shifted integer $N+4=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17$, which acquires a sufficient local gain from divisibility by five consecutive odd primes to rise above the peak branch---the exact canonical construction behind our elementary lower bound $1/170170$ in Section~\ref{sec:mod6}.
+
+\subsection{Empirical Primorial Summary and First-Reversal Records}
+Table~\ref{tab:blocks} summarizes empirical and theoretical results for $n=2,\ldots,7$ ($P=6$ through $510510$), while Table~\ref{tab:mod6_first5} records the prime factorizations and partition counts of the first five genuine singular-series reversals modulo~$6$.
+
+\begin{table}[!htb]
+ \centering
+ \caption{Comparison of exact partition counts $r(N)$ ($N\le 3\times10^7$), exact singular series $\Sg(N)$ ($N\le 1.2\times10^8$), and the probabilistic model~\eqref{eq:law} for primorial blocks $n=2$--$7$. Here $\hat{d}_{n,\mathrm{fam}}$ denotes the empirical mean exception frequency over the hardest family $i=jP/x$ ($1\le j<x$), and $s_n^{(1)}\ge s_n$ is the model block-win probability against that sub-family alone.}
+ \label{tab:blocks}
+ \small
+ \setlength{\tabcolsep}{4.2pt}
+ \begin{tabular}{@{}rrrrrrrrrr@{}}
+  \toprule
+  $n$ & $x$ & $P_n$ & $K_r$ & $\hat{s}_n^{(r)}$ & $\hat{s}_n^{(\Sg)}$ & $s_n^{(1)}$ & $\hat{d}_{n,\mathrm{fam}}^{(r)}$ & $\hat{d}_{n,\mathrm{fam}}^{(\Sg)}$ & $d_{n,P/x}$ \\
+  \midrule
+  2 & 3 & 6 & 4{,}999{,}999 & 99.991\% & 99.991\% & 99.993\% & $0.00431\%$ & $0.00444\%$ & $0.00450\%$ \\
+  3 & 5 & 30 & 999{,}999 & 96.25\% & 96.01\% & 96.25\% & $0.937\%$ & $0.997\%$ & $0.927\%$ \\
+  4 & 7 & 210 & 142{,}856 & 95.56\% & 95.42\% & 95.48\% & $0.738\%$ & $0.760\%$ & $0.766\%$ \\
+  5 & 11 & 2{,}310 & 12{,}986 & 77.08\% & 76.65\% & 77.33\% & $2.417\%$ & $2.432\%$ & $2.378\%$ \\
+  6 & 13 & 30{,}030 & 998 & 79.26\% & 78.90\% & 81.56\% & $2.004\%$ & $1.377\%$ & $1.614\%$ \\
+  7 & 17 & 510{,}510 & 57 & 29.82\%$^*$ & 64.53\% & 68.10\% & $16.67\%^*$ & $2.003\%$ & $2.209\%$ \\
+  \bottomrule
+ \end{tabular}
+ \\[3pt]
+ \parbox{\textwidth}{\footnotesize\sffamily $^*$ Note: For $P_7=510510$, the range $N\le 3\times10^7$ covers only the first $K_r=57$ blocks. At small $k$, the smooth factor $N/\log^2 N$ already grows substantially across a single block of width $510510$ (nearly doubling across $k=1$), pulling $\hat{s}_7^{(r)}$ far below its asymptotic limit and vividly illustrating the limit order ``fix $n$, then let $K\to\infty$.''}
+\end{table}
+
+\begin{table}[!htb]
+ \centering
+ \caption{First five genuine singular-series reversals modulo~$6$ ($P=6$), ordered by increasing $k$. Every case arises from divisibility of $6k+i$ by five consecutive or near-consecutive odd primes while $6k$ avoids small odd prime factors.}
+ \label{tab:mod6_first5}
+ \small
+ \setlength{\tabcolsep}{4.5pt}
+ \begin{tabular}{@{}rrlclrrr@{}}
+  \toprule
+  $k$ & $6k$ & Factorization of $6k$ & $i$ & Factorization of $6k+i$ & $\Sg$ ratio & $r(6k)$ & $r(6k+i)$ \\
+  \midrule
+  28{,}361 & 170{,}166 & $2\cdot3\cdot79\cdot359$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot17$ & 1.0182 & 1{,}863 & 1{,}902 \\
+  31{,}698 & 190{,}188 & $2^2\cdot3^4\cdot587$ & 2 & $2\cdot5\cdot7\cdot11\cdot13\cdot19$ & 1.0250 & 2{,}069 & 2{,}095 \\
+  38{,}371 & 230{,}226 & $2\cdot3\cdot38371$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot23$ & 1.0158 & 2{,}440 & 2{,}444 \\
+  48{,}381 & 290{,}286 & $2\cdot3^2\cdot16127$ & 4 & $2\cdot5\cdot7\cdot11\cdot13\cdot29$ & 1.0055 & 2{,}840 & 2{,}919 \\
+  56{,}723 & 340{,}338 & $2\cdot3\cdot131\cdot433$ & 2 & $2^2\cdot5\cdot7\cdot11\cdot13\cdot17$ & 1.0240 & 3{,}335 & 3{,}396 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+Two arithmetic details in Table~\ref{tab:blocks} merit special attention. First, for $P=30$, $210$, $2310$, $30030$, and $510510$, the very first singular-series reversal occurs at $(k,i)=(200,6)$, $(20,90)$, $(20,210)$, $(24,25410)$, and $(25,360360)$, respectively---every single one belonging to the hardest offset family $i=jP/x$ of Theorem~\ref{th:main}(1), driven in turn by the consecutive prime products $7\cdot11\cdot13$, $11\cdot13$, $13\cdot17$, $17\cdot19$, and $19\cdot23$ immediately above $x$. Second, at $P=30$ ($x=5$), because $\frac{6}{5}\cdot\frac{10}{9}=\frac{4}{3}$, the event $\{\xi_7=\xi_{11}=+1\}$ (of probability $1/77$) lands exactly on the critical boundary $w_7+w_{11}=w_5$. On the finite range $K\le 4\times10^6$, the divisibility $77\mid(5k+j)$ forces the cofactor $(30k+i)/462$ to be substantially smaller than $k$, biasing its remaining prime divisors toward smaller primes with larger weights $w_q$ and lifting $\hat{d}_{3,\mathrm{fam}}^{(\Sg)}=0.997\%$ slightly above the limiting model value $0.927\%$ (a finite-sample bias vanishing as $O((\log K)^{-2})$ when $K\to\infty$).
+
+\subsection{Modulo-Six Convergence, Fixed-Offset Scaling, and Block Collapse}
+Figure~\ref{fig:mod6_conv} tracks the cumulative modulo-$6$ exception frequency $\hat{d}_{2,i}(K)$ as the block horizon $K$ increases. For $K<10^4$, small-$N$ fluctuations (such as $r(6)=1\le r(8)=1,\,r(10)=2$ at $k=1$) create numerous early ``spurious reversals,'' pushing empirical frequencies to $4\%$--$6\%$. As $K$ grows, this early noise washes out at rate $O(1/K)$, and past the first singular-series reversal $k=28361$ all four trajectories for $r(N)$ and $\Sg(N)$ converge cleanly into the center of our proved rational band $[2.730,9.000]\times10^{-5}$ from Section~\ref{sec:mod6}, reaching $4.31\times10^{-5}$ at $K=5\times10^6$ (exact $r$) and $4.44\times10^{-5}$ at $K=2\times10^7$ (exact $\Sg$)---within one standard error of the $10^8$-sample probabilistic-model estimate $(4.50\pm0.07)\times10^{-5}$.
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig2_mod6_conv.pdf}
+ \caption{Empirical convergence of the cumulative modulo-$6$ exception frequency $\hat{d}_{2,i}(K)$ with block count $K$. (a)~Global log--log view showing early small-$N$ fluctuations decaying as $O(1/K)$ and merging with the singular-series curves past $k=28361$; (b)~linear zoom on $K\in[5\times10^4,\,2\times10^7]$, where exact $r$ (up to $K=5\times10^6$) and exact $\Sg$ (up to $K=2\times10^7$) settle inside the proved rational band $[2.73,9.00]\times10^{-5}$ and approach the model limit $4.50\times10^{-5}$.}
+ \label{fig:mod6_conv}
+\end{figure}
+
+Figure~\ref{fig:scaling_d} tests the scaling law $d_{n,jP/x}\asymp(\log x)^{-2}$ of Theorem~\ref{th:main}(1) across five orders of magnitude ($x=3$ to $100003$). Panel~(a) highlights the ``twin-prime sawtooth'' at small $x$: whenever $x$ is the smaller member of a twin-prime pair (e.g., $x=11,\,17,\,29,\,41$), the adjacent prime $q=x+2$ carries a normalized weight close to $1$, elevating $d_{n,jP/x}$ sharply above the immediately following primes $x=13,\,19,\,31,\,43$. Panel~(b) plots the normalized diagnostic $Q(x)=d_{n,P/x}\log^2 x$, which smooths out past the sawtooth regime and rises gently to $0.594\pm0.004$ at $x=100003$. Neglecting negative terms in the random series, the continuous two-prime integral for $x<q<r$ with $u_q+u_r>1$,
+\[
+ I_2(x)=\frac{1}{2}\iint_{\substack{0<u,v<1\\u+v>1}}\frac{\dd u\,\dd v}{u\,v\,\log(x/u)\log(x/v)}
+ =\frac{1}{2}\int_0^1\frac{\log\!\bigl(\log(x/(1-u))/\log x\bigr)}{u\,\log(x/u)}\,\dd u,
+\]
+satisfies $I_2(x)\log^2 x\to \frac{1}{2}\int_0^1\frac{-\log(1-u)}{u}\,\dd u=\frac{\pi^2}{12}\approx0.8225$ at rate $O(1/\log x)$, while the negative terms of the full model depress $Q(x)$ by $O(\log\log x/\log x)$. Accordingly, $Q(x)$ tracks steadily below $I_2(x)\log^2 x$, visually confirming the tightness of the two-sided $(\log x)^{-2}$ scaling in Theorem~\ref{th:main}(1).
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig3_scaling_d.pdf}
+ \caption{Scaling verification on the hardest offset family $i=jP/x$. (a)~Exception density $d_{n,jP/x}$ versus $x=p_n$, overlaying model~\eqref{eq:law}, exact $\Sg(N)$, and exact $r(N)$ to highlight the twin-prime sawtooth peaks at small $x$; (b)~normalized statistic $Q(x)=d_{n,P/x}\log^2 x$ (with $2\sigma$ error bars) compared against the positive two-prime integral $I_2(x)\log^2 x$ and its asymptotic limit $\pi^2/12\approx0.8225$.}
+ \label{fig:scaling_d}
+\end{figure}
+
+Finally, Figure~\ref{fig:block_sn} illustrates the core contrast of Theorem~\ref{th:main}(2): although every single fixed offset $i=jP/x$ beats the leading term with probability never exceeding $2.4\%$ and decaying as $(\log x)^{-2}$, the whole-block strict-maximum density $s_n$ (bounded above by the sub-family probability $s_n^{(1)}\ge s_n$ against these $x-1$ offsets alone) plunges rapidly---from $99.99\%$ at $P_2=6$ to $76.6\%$ at $P_5=2310$, crossing below $50\%$ at $n=12$ ($x=37$, where $s_{12}^{(1)}\approx47.0\%$), and falling to $s_{200}\le s_{200}^{(1)}\approx4.56\%$ by $n=200$ ($x=1223$). The log--log plot against $\log x$ in panel~(b) shows the downward slope steeping steadily past $(\log x)^{-3}$ near $x\sim10^3$, reflecting the super-polynomial decay in $(\log x)^{-1}$ proved in Theorem~\ref{th:main}(2).
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig4_block_sn.pdf}
+ \caption{Contrast between tiny single-offset exception rates and rapid whole-block collapse. (a)~On a linear scale, empirical whole-block win rates $\hat{s}_n^{(r)},\,\hat{s}_n^{(\Sg)}$ and the sub-family upper bound $s_n^{(1)}\ge s_n$ drop from $99.99\%$ to $4.6\%$ as $x=p_n$ grows, whereas single-offset rates $d_{n,P/x}$ stay below $2.4\%$; (b)~log--log view versus $\log x$, demonstrating downward curvature steeper than both $(\log x)^{-2}$ and $(\log x)^{-3}$ reference slopes.}
+ \label{fig:block_sn}
+\end{figure}
+
+\FloatBarrier
+\appendix
+\section{Analytic Explanation of Spectral Heatmaps and Zero Counting in Li--Liu Appendix~B}\label{app:liliu}
+In~\cite[Appendix~B]{LiLiu2026}, Li and Liu perform a complete numerical verification at $N=30030$ and plot both the finite spectral product heatmap $\log_{10}|X_{30030}(q)|$ (Figure~B.1) and its critical-line zero distribution (Figure~B.2). Because $N=30030=2\cdot3\cdot5\cdot7\cdot11\cdot13=P_6$ is precisely the sixth primorial peak studied in this paper, this appendix provides an analytic explanation of the geometric features and zero-counting laws of those two figures, extends the full discretized spectral calculation to our benchmark even integers, and clarifies how they connect to Theorem~\ref{th:main} via Proposition~\ref{prop:H}.
+
+\subsection{Wide-Weight Decomposition and Spectral Scales for \texorpdfstring{$30030$, $170100$, $170166$, $170170$}{30030, 170100, 170166, 170170}}
+In~\cite[Appendices~B.1--B.3]{LiLiu2026}, choosing a $C^6$ wide cutoff $\eta$ with $A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$ ($\eta\equiv1$ on $[1000,N-1000]$) and the symmetric weight $f(u)f(1-u)=\eta(Nu)^2/[\log(Nu)\log(N(1-u))]$ yields the exact wide-weight counting identity (\cite[Proposition~B.1 and (B.3)]{LiLiu2026}):
+\[
+ r(N)=A-\frac{N}{2}B-\frac{C_{\mathrm{pp}}}{2}+E,
+\]
+where $A=\Sg(N)\int_{A_{\mathrm{cut}}}^{N/2}\frac{\eta(x)^2}{\log x\,\log(N-x)}\,\dd x$ is the wide-weight main integral, $B=\langle T_{N,1}v_W,v_W\rangle$ is the Hardy residual quadratic form, and $C_{\mathrm{pp}}/2$ and $E$ respectively subtract proper prime powers and restore omitted endpoint prime pairs. At $N=30030$, this yields
+\[
+ 851.831147718741+18.978671254276-10.167587131164+44.357768163348
+ \approx 905.0000000052
+\]
+(certifying $r(30030)=905$ within the error bound $\varepsilon_r\approx0.275$), in exact agreement with our NTT computation in Section~\ref{sec:numerics}.
+
+To unify Li--Liu's single benchmark with our primorial block comparisons, we apply the identical wide weight ($A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$), the Hardy testing-vector norm formula~\cite[(7.15)]{LiLiu2026} ($Q_W(N)=\|v_W\|_{H_N}^2$), and the full $2562$-node discretized Hermitian operator matrix $C_N$ of Appendix~B.4 (height $40$, mesh $1/16$, prime cutoff $2\times10^5$) to four representative even integers (computed by \path{compute_appendix_cases.py}, \path{compute_spectral_operators.py}, and the C++ core \path{spectral_core.cpp} in the companion repository, with complete wide-weight and spectral outputs archived in \path{data/}):
+\begin{itemize}
+\item $N=30030=2\cdot3\cdot5\cdot7\cdot11\cdot13=P_6$: the primorial peak benchmark of Li--Liu Appendix~B;
+\item $N=170100=2^2\cdot3^5\cdot5^2\cdot7=810\,P_4$: the higher-order primorial peak sharing a $P_4=210$ block with $170170$;
+\item $N=170166=2\cdot3\cdot79\cdot359=28361\,P_2$: the leading term of the first genuine modulo-$6$ reversal block;
+\item $N=170170=2\cdot5\cdot7\cdot11\cdot13\cdot17=170100+70=170166+4$: simultaneously the overtaking offset in the $P_2=6$ block of $170166$ and an interior offset in the $P_4=210$ block of $170100$.
+\end{itemize}
+Table~\ref{tab:app_cases} and Figure~\ref{fig:app_cases} summarize the exact comparative results across all four integers.
+
+\begin{table}[!htb]
+ \centering
+ \caption{Exact wide-weight decomposition ($A_{\mathrm{cut}}=16,\,L_{\mathrm{cut}}=1000$), Hypothesis~R spectral threshold $\delta_N$, exact Rayleigh quotient lower bound $|B|/(Q_W\delta_N)$, full $2562$-node discretized operator norm ratio $\|C_N\|/\delta_N$, and real-zero count $N_X(0)$ for the four benchmark integers.}
+ \label{tab:app_cases}
+ \small
+ \setlength{\tabcolsep}{2.9pt}
+ \begin{tabular}{@{}rrrrrrrrrrr@{}}
+  \toprule
+  $N$ & $r(N)$ & $A$ & $-\tfrac{N}{2}B$ & $-\tfrac{C_{\mathrm{pp}}}{2}$ & $E$ & $\Sg(N)$ & $\delta_N$ & $\frac{|B|}{Q_W\delta_N}$ & $\frac{\|C_N\|}{\delta_N}$ & $N_X(0)$ \\
+  \midrule
+  30{,}030 & 905 & 851.83 & $+18.98$ & $-10.17$ & $+44.36$ & 5.1213 & 0.4323 & 6.01\% & 0.8269 & 0 \\
+  170{,}100 & 2{,}957 & 2{,}951.88 & $-11.88$ & $-21.95$ & $+38.95$ & 4.2250 & 0.2083 & 1.23\% & 1.0002 & 2 \\
+  170{,}166 & 1{,}863 & 1{,}874.72 & $-25.31$ & $-8.51$ & $+22.10$ & 2.6824 & 0.1660 & 3.29\% & 0.9935 & 0 \\
+  170{,}170 & 1{,}902 & 1{,}908.94 & $-32.95$ & $-0.77$ & $+26.78$ & 2.7313 & 0.1675 & 4.25\% & 1.0397 & 2 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig6_appendix_cases.pdf}
+ \caption{Unified comparison of $N=30030,\,170100,\,170166,\,170170$. (a)~Percentage shares of the residual term $-NB/2$, proper prime powers $-C_{\mathrm{pp}}/2$, and endpoint restoration $E$ relative to $r(N)$; (b)~log-scale comparison of the Hypothesis~R threshold $\delta_N$ (diamonds), the full $2562$-node discretized operator norm $\|C_N\|$ (stars), and the exact wide-weight Rayleigh quotient lower bound $|B|/Q_W(N)\le\|T_{N,1}\|$ (squares).}
+ \label{fig:app_cases}
+\end{figure}
+
+These exact numbers illuminate three features. First, the primorial hierarchy governs the fate of the single integer $170170$: within the $P_2=6$ block, divisibility by $5,7,11,13,17$ yields $\Sg(170170)/\Sg(170166)=1.0182>1$ and $r(170170)=1902>1863$; within the $P_4=210$ block of $170100$ (which already carries $2,3,5,7$), the $\Sg$ ratio falls to $64/99\approx0.6465$, matching the observed ratio $1902/2957\approx0.6432$, while coprimality excludes five small odd primes and collapses $C_{\mathrm{pp}}/2$ at $170170$ to $0.77$ ($0.04\%$ of $r$). Second, the spectral normalization threshold $\delta_N=\sqrt{\Sg(N)(\log N)^3/N}$ scales with $\sqrt{\Sg(N)}$: at comparable size, $\delta_{170100}=0.2083$ exceeds $\delta_{170166}=0.1660$ by roughly $25\%$, and $\delta_{170170}=0.1675$ also sits slightly above $\delta_{170166}$. Third, at the operator-norm level, our $2562$-node diagonalization reproduces all six published significant digits of Li--Liu Appendix~B.4 at $N=30030$ ($\lambda_{\min}\approx-0.353421$, $\lambda_{\max}\approx+0.357462$, $\|C_{30030}\|/\delta_{30030}\approx0.826864$), and across all four integers the discrete quadratic form $\langle C_N v_W,v_W\rangle$ cross-checks against the exact prime-pair residual $B(N)$ of Table~\ref{tab:app_cases} to $10^{-5}$--$10^{-6}$. While the exact Rayleigh quotient lower bounds $|B|/Q_W(N)$ occupy only $1.2\%$--$6.0\%$ of $\delta_N$ ($Q_W(30030)\approx0.0487$; $Q_W\approx0.0544$ for the other three), the full discretized norms $\|C_N\|$ closely track the $\delta_N$ scale (with ratios $0.827$--$1.040$). Finally, inside the very first block ($k=1$) of $P_6=30030$, smooth growth across a block of width $30030$ allows the shifted entry $34650=30030+4620$ ($\Sg$ ratio $11/12$, missing only $13$) to achieve $r(34650)=908>905$, whereas the first genuine singular-series reversal waits until $k=24$ ($N=720720$, $i=25410$, gain factor $17\cdot19$).
+
+\subsection{Four Geometric Features of the Spectral Heatmap}
+Under $\mathrm{GRH}(N)$, the compact selfadjoint operator $T_N$ (and its $2562$-node boundary quadrature discretization $C_N$ of Appendix~B.4) has real eigenvalues $\{\lambda_j\}$ with $\sum_j\lambda_j^2=\|T_N\|_{\mathrm{HS}}^2<\infty$. On the standard complex slice, the spectral function (\cite[Propositions~6.1 and~B.5]{LiLiu2026}) factors as
+\begin{equation}
+ X_N(q)=\det\!\Bigl(I-\frac{4q(1-q)}{\delta_N^2}\,T_N^2\Bigr)
+ =\prod_j\Bigl(1-\frac{4\lambda_j^2}{\delta_N^2}\,q(1-q)\Bigr).
+ \label{eq:spec_prod}
+\end{equation}
+Writing $q=\frac{1}{2}+u+iv$ ($u=\operatorname{Re}q-\frac{1}{2}$, $v=\operatorname{Im}q$) gives
+\[
+ 4q(1-q)=1-4(u+iv)^2=(1-4u^2+4v^2)-8iuv.
+\]
+Setting $\rho_j:=|\lambda_j|/\delta_N$, this algebraic expansion accounts immediately for the four geometric features visible in Li--Liu Figure~B.1 and across all four panels of Figure~\ref{fig:spectral_mech}(a1)--(a4):
+\begin{enumerate}
+\item \emph{Fourfold reflection symmetry and boundary normalization:} The reflections $u\mapsto-u$ and $v\mapsto-v$ merely conjugate $4q(1-q)$, so $|X_N(q)|$ is symmetric about both the critical line $\operatorname{Re}q=1/2$ and the real axis $\operatorname{Im}q=0$ (\cite[(6.2)--(6.4)]{LiLiu2026}), with $X_N(0)=X_N(1)=1$ ($\log_{10}|X_N|=0$).
+\item \emph{Bright real-axis ``waist'' and the $\rho_1=1$ transition:} On the real segment $v=0,\,u\in[-1/2,1/2]$, we have $4q(1-q)=1-4u^2\in[0,1]$. Whenever every mode satisfies $\rho_j<1$, each factor obeys $1-\rho_j^2(1-4u^2)\ge1-\rho_1^2>0$ and never vanishes on the real axis---as seen at $N=30030$ ($\rho_1\approx0.8269$, $\rho_2\approx0.8175$) and $N=170166$ ($\rho_1\approx0.9935$), producing the bright zero-free waist along $\operatorname{Im}q=0$ in Figure~\ref{fig:spectral_mech}(a1) and~(a3). Once the leading normalized eigenvalue $\rho_1$ crosses $1$, the waist pinches shut at $q=1/2$ and splits horizontally into a symmetric real-zero pair (diamonds in Figure~\ref{fig:spectral_mech}(a2) and~(a4)).
+\item \emph{Symmetric dark lobes along the critical line:} On the critical line $u=0$, $4q(1-q)=1+4v^2\ge1$ increases strictly with $|v|$. At $N=30030$, once $|v|$ surpasses the lowest zero heights
+\[
+ v_1=\frac{1}{2}\sqrt{\rho_1^{-2}-1}\approx0.3401,\qquad
+ v_2=\frac{1}{2}\sqrt{\rho_2^{-2}-1}\approx0.3522,
+\]
+the leading factors $1-\rho_j^2(1+4v^2)$ cross zero in rapid succession along $\operatorname{Re}q=1/2$, depressing $|X_{30030}(q)|$ below $10^{-3}$ across $0.34\lesssim|v|\lesssim2.0$ and carving out the twin dark lobes. Figure~\ref{fig:spectral_mech}(a1)--(a4) displays the full $2562$-eigenvalue heatmaps $\log_{10}|X_N(q)|$ for all four benchmark integers, with~(a1) reproducing Li--Liu Figure~B.1 completely.
+\item \emph{Bright outer halo:} Away from $\operatorname{Re}q=1/2$, the imaginary part $-8iuv$ keeps every factor bounded away from zero, and at large $|v|$ all factors with $\rho_j^2(1+4v^2)>2$ have modulus exceeding $1$, causing $|X_N(q)|$ to climb above $10^1$ along the upper/lower edges and corners.
+\end{enumerate}
+
+\subsection{Zero Classification, Exact Zero Counting, and Connection to Theorem~\ref{th:main}}
+By~\eqref{eq:spec_prod}, setting $d_j:=\delta_N^2/\lambda_j^2=\rho_j^{-2}$, each nonzero eigenvalue $\lambda_j$ contributes a pair of zeros satisfying $q(1-q)=d_j/4$, or $(q-\frac{1}{2})^2=\frac{1}{4}(1-d_j)$ (\cite[Propositions~6.3 and~B.5]{LiLiu2026}): for $d_j>1$ ($0<\rho_j<1$), a conjugate pair $q_j^\pm=\frac{1}{2}\pm\frac{i}{2}\sqrt{d_j-1}$ on the critical line $\operatorname{Re}q=1/2$ (which Li and Liu liken to Riemann zeros); for $d_j=1$ ($\rho_j=1$), a double zero at $q=1/2$; and for $0<d_j<1$ ($\rho_j>1$), a pair of off-line real zeros $q_j^\pm=\frac{1}{2}\pm\frac{1}{2}\sqrt{1-d_j}\in(0,1)$ approaching the endpoints $0$ and $1$ (a Siegel-zero analogy). This immediately gives the exact equivalence between zero-free strips and operator norm bounds: for every $0<\eta<1/2$, $X_N(q)\neq0$ on $\operatorname{Re}q>1-\eta$ if and only if $\|T_N\|\le \delta_N/(2\sqrt{\eta(1-\eta)})$.
+
+Define the zero-counting function (counted with multiplicity) on the standard complex slice up to height $T\ge0$ by
+\[
+ N_X(T):=\#\{q\in\CC:X_N(q)=0,\ |\operatorname{Im}q|\le T\}\qquad(T\ge0).
+\]
+This function is linked exactly to the operator spectrum as follows.
+
+\begin{proposition}\label{prop:zeros}
+Under $\mathrm{GRH}(N)$ and~\eqref{eq:spec_prod}, for every height $T\ge0$,
+\begin{equation}
+ N_X(T)=2\,\#\Bigl\{j:|\lambda_j|\ge\frac{\delta_N}{\sqrt{1+4T^2}}\Bigr\},
+ \label{eq:zero_count}
+\end{equation}
+and the Hilbert--Schmidt counting bound holds:
+\begin{equation}
+ N_X(T)\le \frac{2(1+4T^2)}{\delta_N^2}\|T_N\|_{\mathrm{HS}}^2.
+ \label{eq:zero_hs}
+\end{equation}
+In particular, at $T=0$, $N_X(0)=2\,\#\{j:|\lambda_j|\ge\delta_N\}$ counts all real-axis zeros (including any double zero at $q=1/2$), and $N_X(0)=0\iff\|T_N\|<\delta_N$ (that is, Hypothesis~\textup{R} holds with $X_N(1/2)\neq0$).
+\end{proposition}
+
+\begin{proof}
+Each nonzero eigenvalue $\lambda_j$ contributes exactly $2$ zeros (with multiplicity). If $|\lambda_j|\ge\delta_N$, both zeros lie on the real axis, so $|\operatorname{Im}q|=0\le T$ and $|\lambda_j|\ge\delta_N\ge\delta_N/\sqrt{1+4T^2}$ automatically. If $0<|\lambda_j|<\delta_N$, the conjugate pair lies on $\operatorname{Re}q=1/2$ with $|\operatorname{Im}q|=\frac{1}{2}\sqrt{(\delta_N/\lambda_j)^2-1}\le T$ if and only if $|\lambda_j|\ge\delta_N/\sqrt{1+4T^2}$. Combining both cases yields~\eqref{eq:zero_count}. Since $\sum_j\lambda_j^2=\|T_N\|_{\mathrm{HS}}^2$, Chebyshev's inequality gives
+\[
+ \#\Bigl\{j:|\lambda_j|\ge\frac{\delta_N}{\sqrt{1+4T^2}}\Bigr\}
+ \le \frac{1+4T^2}{\delta_N^2}\sum_j\lambda_j^2
+ =\frac{1+4T^2}{\delta_N^2}\|T_N\|_{\mathrm{HS}}^2,
+\]
+and multiplying by $2$ gives~\eqref{eq:zero_hs}. Setting $T=0$ yields the characterization of real-axis zeros and $\|T_N\|<\delta_N$.
+\end{proof}
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig5_spectral_mech.pdf}
+ \caption{Full $2562$-eigenvalue spectral heatmaps and zero-counting analysis for $N=30030$, $170100$, $170166$, and $170170$. (a1)--(a4)~Complete finite spectral product heatmaps $\log_{10}|X_N(q)|$ on $[0,1]\times[-2,2]$, with cyan circles marking critical-line zeros ($\operatorname{Re}q=1/2$) and yellow-red diamonds marking off-line real-zero pairs whenever $\rho_1>1$ ((a1) reproduces Li--Liu Figure~B.1); (b)~the threshold curve $\rho(T)=(1+4T^2)^{-1/2}$ of Proposition~\ref{prop:zeros}, marking all four extreme normalized eigenvalues $\rho_1=\|C_N\|/\delta_N$ and low-lying spectra; (c)~exact zero-counting step functions $N_X(T)$ from all $2562$ modes, illustrating the $N_X(0)=0$ versus $N_X(0)=2$ split at $T=0$ and growth up to $T=3$.}
+ \label{fig:spectral_mech}
+\end{figure}
+
+Proposition~\ref{prop:zeros} and Figure~\ref{fig:spectral_mech} both explain Li--Liu Figures~B.1--B.2 and reveal an instructive quantitative contrast across the four integers. Because $T_N$ is Hilbert--Schmidt, \eqref{eq:zero_hs} guarantees finitely many zeros in every bounded horizontal strip $|\operatorname{Im}q|\le T$: at $N=30030$, the lowest two pairs sit closely at $|\operatorname{Im}q|\approx0.3401$ and $0.3522$, with $N_X(2)=26$ critical-line zeros matching Li--Liu Figure~B.2, while at $N=170100,\,170166,\,170170$ the zero density grows modestly to $N_X(2)=32,\,36,\,38$. Across the critical threshold $\rho=1$, the four integers split cleanly: at $N=30030$ ($\rho_1\approx0.8269$) and $N=170166$ ($\rho_1\approx0.9935$), all $2562$ pairs of zeros lie strictly on $\operatorname{Re}q=1/2$ ($N_X(0)=0$, with $v_1\approx0.0575$ at $170166$); by contrast, at $N=170100$ and $N=170170$, the single extreme negative eigenvalue slightly crosses $\delta_N$ ($\rho_1\approx1.00016$ and $1.03972$), splitting off one symmetric pair of real zeros at $0.5\pm0.0090$ and $0.5\pm0.1369$ while all remaining $2561$ pairs stay on the critical line (next lowest heights $v_2\approx0.0410$ and $0.1454$). This behavior remains stable upon doubling the prime cutoff to $4\times10^5$ (extreme eigenvalue shift $<2\times10^{-8}$), refining the mesh to $1/24$ ($\rho_1$ shift $<3\times10^{-5}$), and extending the boundary height to $60$ ($\rho_1$ increasing slightly to $1.0021$ and $1.0426$).
+
+Importantly, these finite-scale real zeros do not undermine the theoretical premise of Proposition~\ref{prop:H} and Theorem~\ref{th:main}. On the one hand, the unit-constant form of Hypothesis~R is formulated only for ``sufficiently large even $N$,'' and the discretizations above follow the earlier fixed-strip model $(1/\log N,1/8)$ of Li--Liu Appendix~B.4; as noted in the remark following Proposition~\ref{prop:H}, Li and Liu's recent lecture slides~\cite{LiLiu2026} shift the large-$N$ Hardy boundaries rightward to $\frac{1}{4}-2c(N)$ and $\frac{1}{4}-c(N)$, thereby obtaining Hypothesis~R for almost all even $N$ under $\mathrm{GRH}$ alone. On the other hand, even within the original fixed-strip model, $\|C_N\|/\delta_N$ stays tightly $O(1)$ across all four integers and the weaker Hypothesis~S (requiring only $\|T_N\|=o(\Sg(N))$, i.e., no zeros in $\operatorname{Re}q>1-\eta_N$) retains a wide margin---$\|C_N\|/\Sg(N)$ lies in $4.9\%$--$7.0\%$, and the rightmost real zero at $170170$ sits at $\operatorname{Re}q\approx0.637$, well away from $q=1$. Finally, maintaining the same caution emphasized in~\cite[Appendix~B.4]{LiLiu2026}, these computations pertain to finite quadrature discretizations $C_N$ with finite prime cutoffs; without rigorous truncation and discretization error bounds for the infinite-dimensional operator, they serve as numerical illumination rather than a proof or disproof of Hypothesis~R for $T_{N,1}$.
+
+\FloatBarrier
+\begin{thebibliography}{10}
+
+\bibitem{Billingsley1999}
+P.~Billingsley, \emph{Convergence of Probability Measures}, 2nd ed., Wiley Series in Probability and Statistics, John Wiley \& Sons, New York, 1999.
+
+\bibitem{GoldbachNet}
+Goldbach Verification Network, \emph{Live paper: Goldbach conjecture statistics above $4\times10^{18}$}, available at \url{https://goldbach.net01.io/paper}.
+
+\bibitem{GouWangXu2026}
+H.~Gou, V.~Y. Wang, and M.~W. Xu, \emph{Landau's problems through ratios of $L$-functions}, arXiv:2611.18825, 2026.
+
+\bibitem{HardyLittlewood1923}
+G.~H. Hardy and J.~E. Littlewood, \emph{Some problems of `Partitio numerorum'; III: On the expression of a number as a sum of primes}, Acta Math.\ \textbf{44} (1923), 1--70.
+
+\bibitem{IwaniecKowalski2004}
+H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, Amer.\ Math.\ Soc.\ Colloq.\ Publ., vol.~53, American Mathematical Society, Providence, RI, 2004.
+
+\bibitem{LiLiu2026}
+J.~Li and J.~Liu, \emph{A conditional proof of the Goldbach conjecture}, preprint and lecture slides, 2026.
+
+\bibitem{Oliveira2014}
+T.~Oliveira e Silva, S.~Herzog, and S.~Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot10^{18}$}, Math.\ Comp.\ \textbf{83} (2014), no.~288, 2033--2060.
+
+\bibitem{PanPan1981}
+C.-D.~Pan and C.-B.~Pan, \emph{Goldbach Conjecture} (in Chinese), Science Press, Beijing, 1981.
+
+\bibitem{Sperner1928}
+E.~Sperner, \emph{Ein Satz \"uber Untermengen einer endlichen Menge}, Math.\ Z.\ \textbf{27} (1928), 544--548.
+
+\bibitem{WangHuangDai}
+L.~Wang, Y.~Huang, and Z.-C.~Dai, \emph{Fractal in the statistics of Goldbach partition}, preprint, 2006.
+
+\end{thebibliography}
+
+\end{document}
